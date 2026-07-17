@@ -1,0 +1,3345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ff3333">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Loja Shopee</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><text y='20' font-size='20'>🛍️</text></svg>">
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        *:focus { outline: none !important; }
+        * { -webkit-tap-highlight-color: transparent !important; }
+        html { overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+        :root {
+            --primary-color: #ff0000;
+            --primary-dark: #990000;
+            --primary-light: #ff3333;
+            --primary-glow: rgba(255, 0, 0, 0.8);
+            --bg-dark: #080000;
+            --bg-panel: #0d0000;
+            --bg-hover: #1a0000;
+            --text-primary: #ffffff;
+            --text-secondary: #ff8888;
+            --border-color: #4d0000;
+            --error-color: #ff0000;
+            --success-color: #00ff00;
+            --accent-gradient: linear-gradient(135deg, #ff0000 0%, #990000 100%);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #040000 0%, #0d0000 50%, #040000 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 15s ease infinite;
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 0, 0, 0.12) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(255, 0, 0, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===== DASHBOARD PANEL ===== */
+        .dashboard-panel {
+            width: 100%;
+            max-width: 700px;
+            background: linear-gradient(135deg, rgba(13, 0, 0, 0.98) 0%, rgba(20, 0, 0, 0.98) 100%);
+            border: 2px solid rgba(255, 0, 0, 0.6);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), 0 0 70px rgba(255, 0, 0, 0.4), inset 0 0 40px rgba(255, 0, 0, 0.05);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+            animation: panelFadeIn 0.6s ease-out;
+            display: flex;
+            flex-direction: row;
+            pointer-events: auto !important;
+        }
+
+        @keyframes panelFadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* ===== SIDEBAR ===== */
+        .nav-tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: linear-gradient(180deg, rgba(4, 0, 0, 0.95) 0%, rgba(13, 0, 0, 0.95) 100%);
+            border-right: 2px solid rgba(255, 0, 0, 0.4);
+            padding: 16px 8px;
+            width: 65px;
+            min-width: 65px;
+            animation: slideRight 0.5s ease-out 0.1s both;
+            flex-shrink: 0;
+        }
+
+        @keyframes slideRight {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .nav-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 6px;
+            background: transparent;
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            pointer-events: auto !important;
+        }
+
+        .nav-tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--accent-gradient);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 0;
+        }
+
+        .nav-tab:hover::before { opacity: 0.12; }
+        .nav-tab.active::before { opacity: 0.2; }
+        .nav-tab * { position: relative; z-index: 1; }
+        .nav-tab:hover { border-color: rgba(255, 0, 0, 0.6); transform: translateX(2px); }
+        .nav-tab.active {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.3);
+            background: rgba(255, 0, 0, 0.12);
+        }
+
+        .tab-icon {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 0 8px currentColor);
+        }
+        .tab-icon svg { width: 100%; height: 100%; }
+
+        .tab-indicator {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--accent-gradient);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+            border-radius: 0 3px 3px 0;
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+        .nav-tab.active .tab-indicator { transform: scaleY(1); }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            pointer-events: auto !important;
+        }
+
+        /* ===== HEADER ===== */
+        .dashboard-header {
+            background: linear-gradient(135deg, rgba(4, 0, 0, 0.95) 0%, rgba(13, 0, 0, 0.95) 100%);
+            border-bottom: 2px solid rgba(255, 0, 0, 0.4);
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            animation: slideDown 0.5s ease-out;
+            flex-shrink: 0;
+            pointer-events: auto !important;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            pointer-events: auto !important;
+        }
+
+        /* ===== BOLINHA DO KING FF (DETECTOR DE 3 CLICKS) ===== */
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            filter: drop-shadow(0 0 25px var(--primary-glow));
+            cursor: pointer;
+            position: relative;
+            z-index: 10;
+            transition: transform 0.1s ease;
+            pointer-events: auto !important;
+        }
+        .logo-icon:active {
+            transform: scale(0.9);
+        }
+        .logo-icon svg { width: 100%; height: 100%; }
+
+        .header-title {
+            font-size: 1.0rem;
+            font-weight: bold;
+            letter-spacing: 1.2px;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            text-shadow: 0 0 30px var(--primary-glow), 0 0 60px rgba(255, 0, 0, 0.3);
+        }
+
+        .logout-btn {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            border-radius: 8px;
+            color: var(--error-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            pointer-events: auto !important;
+        }
+        .logout-btn:hover {
+            background: rgba(255, 0, 0, 0.25);
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 25px rgba(255, 0, 0, 0.4);
+        }
+        .logout-icon {
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logout-icon svg { width: 100%; height: 100%; }
+
+        /* ===== CONTENT AREA ===== */
+        .main-content {
+            padding: 16px 18px 18px 18px;
+            min-height: 350px;
+            max-height: 460px;
+            overflow-y: auto;
+            animation: fadeIn 0.5s ease-out 0.2s both;
+            flex: 1;
+            pointer-events: auto !important;
+        }
+
+        .main-content::-webkit-scrollbar { width: 6px; }
+        .main-content::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.3); border-radius: 10px; }
+        .main-content::-webkit-scrollbar-thumb {
+            background: var(--accent-gradient);
+            border-radius: 10px;
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .section { display: none; animation: sectionFadeIn 0.35s ease-out; }
+        .section.active { display: block; }
+        @keyframes sectionFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== SECTION HEADER ===== */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            padding: 12px 14px;
+            background: rgba(255, 0, 0, 0.08);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.06);
+            pointer-events: auto !important;
+        }
+
+        .section-icon {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            filter: drop-shadow(0 0 20px var(--primary-glow));
+            flex-shrink: 0;
+        }
+        .section-icon svg { width: 100%; height: 100%; }
+
+        .section-info { flex: 1; min-width: 0; }
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            letter-spacing: 0.3px;
+            text-shadow: 0 0 20px var(--primary-glow);
+        }
+        .section-description {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* ===== CARDS GRID ===== */
+        .cards-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: auto !important;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, rgba(13, 0, 0, 0.95) 0%, rgba(20, 0, 0, 0.95) 100%);
+            border: 1px solid rgba(255, 0, 0, 0.25);
+            border-radius: 10px;
+            padding: 12px 14px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+            animation: cardSlideIn 0.35s ease-out both;
+            pointer-events: auto !important;
+        }
+        .feature-card:nth-child(1) { animation-delay: 0.05s; }
+        .feature-card:nth-child(2) { animation-delay: 0.10s; }
+        .feature-card:nth-child(3) { animation-delay: 0.15s; }
+        .feature-card:nth-child(4) { animation-delay: 0.20s; }
+        .feature-card:nth-child(5) { animation-delay: 0.25s; }
+        .feature-card:nth-child(6) { animation-delay: 0.30s; }
+        .feature-card:nth-child(7) { animation-delay: 0.35s; }
+        .feature-card:nth-child(8) { animation-delay: 0.40s; }
+
+        @keyframes cardSlideIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary-color);
+            transform: translateX(3px);
+            box-shadow: 0 6px 25px rgba(255, 0, 0, 0.25);
+        }
+
+        .feature-card.full-width { grid-column: 1 / -1; }
+
+        /* ===== CARD HEADER ===== */
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            pointer-events: auto !important;
+        }
+
+        .card-icon {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            filter: drop-shadow(0 0 12px var(--primary-glow));
+            flex-shrink: 0;
+        }
+        .card-icon svg { width: 100%; height: 100%; }
+
+        .card-title-area { flex: 1; min-width: 0; }
+        .card-title {
+            font-size: 0.88rem;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+        .card-subtitle {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .card-body { margin-top: 10px; }
+
+        /* ===== TOGGLE SWITCH ===== */
+        .toggle-switch {
+            position: relative;
+            width: 40px;
+            height: 22px;
+            flex-shrink: 0;
+            pointer-events: auto !important;
+        }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; pointer-events: auto !important; }
+        .toggle-switch .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 0, 0, 0.25);
+            transition: all 0.3s ease;
+            border-radius: 34px;
+            pointer-events: auto !important;
+        }
+        .toggle-switch .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #ff3333;
+            transition: all 0.3s ease;
+            border-radius: 50%;
+            box-shadow: 0 0 12px rgba(255, 0, 0, 0.5);
+        }
+        .toggle-switch input:checked + .slider {
+            background: var(--accent-gradient);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.5);
+        }
+        .toggle-switch input:checked + .slider:before {
+            transform: translateX(18px);
+            background-color: #ffffff;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .toggle-switch.large {
+            width: 52px;
+            height: 28px;
+        }
+        .toggle-switch.large .slider:before {
+            height: 20px;
+            width: 20px;
+        }
+        .toggle-switch.large input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        /* ===== RANGE SLIDER ===== */
+        .range-slider-container { width: 100%; margin-top: 8px; }
+        .range-slider {
+            width: 100%;
+            height: 5px;
+            border-radius: 5px;
+            background: rgba(255, 0, 0, 0.15);
+            outline: none;
+            -webkit-appearance: none;
+            margin-bottom: 8px;
+            pointer-events: auto !important;
+        }
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.6);
+            transition: all 0.3s ease;
+        }
+        .range-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            box-shadow: 0 0 40px rgba(255, 0, 0, 0.8);
+        }
+        .range-slider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.6);
+        }
+        .range-slider::-moz-range-thumb:hover {
+            transform: scale(1.15);
+            box-shadow: 0 0 40px rgba(255, 0, 0, 0.8);
+        }
+
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+        }
+
+        .hertz-display {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            padding: 2px 10px;
+            background: rgba(255, 0, 0, 0.12);
+            border: 1px solid rgba(255, 0, 0, 0.25);
+            border-radius: 6px;
+            text-shadow: 0 0 15px var(--primary-glow);
+            flex-shrink: 0;
+        }
+
+        /* ===== DRAG SELECTOR ===== */
+        .drag-selector { display: flex; flex-direction: column; gap: 8px; pointer-events: auto !important; }
+        .drag-option {
+            background: linear-gradient(135deg, rgba(13, 0, 0, 0.95) 0%, rgba(20, 0, 0, 0.95) 100%);
+            border: 2px solid rgba(255, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: cardSlideIn 0.35s ease-out both;
+            pointer-events: auto !important;
+        }
+        .drag-option:nth-child(1) { animation-delay: 0.05s; }
+        .drag-option:nth-child(2) { animation-delay: 0.10s; }
+        .drag-option:nth-child(3) { animation-delay: 0.15s; }
+
+        .drag-option:hover {
+            border-color: var(--primary-color);
+            transform: translateX(3px);
+            box-shadow: 0 6px 25px rgba(255, 0, 0, 0.2);
+        }
+        .drag-option.selected {
+            border-color: var(--primary-color);
+            background: rgba(255, 0, 0, 0.12);
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.1);
+        }
+
+        .drag-icon {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            filter: drop-shadow(0 0 12px var(--primary-glow));
+            flex-shrink: 0;
+        }
+        .drag-icon svg { width: 100%; height: 100%; }
+
+        .drag-title {
+            font-size: 0.88rem;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+        .drag-description {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .drag-radio { display: flex; justify-content: center; margin-left: auto; flex-shrink: 0; }
+        .drag-radio input { display: none; }
+        .drag-radio label {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 0, 0, 0.25);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .drag-radio input:checked + label {
+            border-color: var(--primary-color);
+            background: var(--accent-gradient);
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.6);
+        }
+        .drag-radio input:checked + label::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: bold;
+        }
+
+        /* ===== PRO MODE ===== */
+        .pro-mode-card {
+            background: linear-gradient(135deg, rgba(13, 0, 0, 0.95) 0%, rgba(20, 0, 0, 0.95) 100%);
+            border: 2px solid rgba(255, 0, 0, 0.35);
+            border-radius: 12px;
+            padding: 16px 18px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5), 0 0 40px rgba(255, 0, 0, 0.06);
+            animation: cardSlideIn 0.4s ease-out;
+            pointer-events: auto !important;
+        }
+
+        .pro-mode-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 0, 0, 0.2);
+            margin-bottom: 12px;
+            pointer-events: auto !important;
+        }
+
+        .pro-mode-icon {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            filter: drop-shadow(0 0 25px var(--primary-glow));
+            flex-shrink: 0;
+        }
+        .pro-mode-icon svg { width: 100%; height: 100%; }
+
+        .pro-mode-title {
+            flex: 1;
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            letter-spacing: 0.3px;
+            text-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .pro-mode-features {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .pro-feature {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            background: rgba(255, 0, 0, 0.06);
+            border: 1px solid rgba(255, 0, 0, 0.15);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            pointer-events: auto !important;
+        }
+        .pro-feature:hover {
+            background: rgba(255, 0, 0, 0.12);
+            border-color: rgba(255, 0, 0, 0.35);
+            transform: translateX(2px);
+        }
+
+        .feature-icon-wrapper {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-gradient);
+            border-radius: 6px;
+            flex-shrink: 0;
+            color: white;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.3);
+        }
+        .feature-icon-wrapper svg { width: 16px; height: 16px; }
+
+        .feature-content h4 {
+            font-size: 0.85rem;
+            color: var(--text-primary);
+        }
+        .feature-content p {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .pro-mode-footer {
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 0, 0, 0.2);
+            display: flex;
+            justify-content: center;
+        }
+
+        .pro-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .pro-status .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            transition: all 0.3s ease;
+        }
+        .pro-status.active .status-indicator {
+            background: var(--success-color);
+            box-shadow: 0 0 25px rgba(0, 255, 0, 0.7);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        .pro-status .status-text { color: var(--text-secondary); }
+        .pro-status.active .status-text {
+            color: var(--success-color);
+            text-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.25); opacity: 0.6; }
+        }
+
+        /* ===== INJECTION ===== */
+        .injection-card {
+            background: linear-gradient(135deg, rgba(13, 0, 0, 0.95) 0%, rgba(20, 0, 0, 0.95) 100%);
+            border: 2px solid rgba(255, 0, 0, 0.35);
+            border-radius: 12px;
+            padding: 18px 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            animation: cardSlideIn 0.4s ease-out;
+            pointer-events: auto !important;
+        }
+
+        .injection-visual { margin-bottom: 14px; display: flex; justify-content: center; }
+        .injection-circle {
+            width: 150px;
+            height: 150px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===== SIRINGA MINIATURA ===== */
+        .seringa-container {
+            position: relative;
+            width: 56px;
+            height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transform: scale(0.7);
+        }
+
+        .puxador {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 6px;
+            border-radius: 4px;
+            background: linear-gradient(#fff, #a5a5a5, #fff);
+            z-index: 5;
+        }
+
+        .haste {
+            position: absolute;
+            top: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 25px;
+            background: linear-gradient(to right, #777, #fff, #777);
+            z-index: 4;
+        }
+
+        .embolo {
+            position: absolute;
+            top: 31px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 9px;
+            border-radius: 3px;
+            background: linear-gradient(#fff, #bdbdbd, #8a8a8a);
+            z-index: 4;
+            transition: top 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .corpo {
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 110px;
+            border-radius: 6px;
+            border: 1.5px solid rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.10);
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+            box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.2), 0 0 6px rgba(255, 255, 255, 0.10);
+            z-index: 3;
+        }
+
+        .reflexo {
+            position: absolute;
+            left: 3px;
+            top: 6px;
+            width: 4px;
+            height: 98px;
+            border-radius: 6px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0));
+            z-index: 2;
+        }
+
+        .liquido {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 65%;
+            background: linear-gradient(to bottom, #63ffb1, #1dd87b, #009c58);
+            transition: height 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 1;
+        }
+
+        .conector {
+            position: absolute;
+            top: 150px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 18px;
+            height: 9px;
+            border-radius: 3px;
+            background: linear-gradient(#fff, #a9a9a9, #fff);
+            z-index: 5;
+        }
+
+        .agulha {
+            position: absolute;
+            top: 159px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 40px;
+            background: linear-gradient(to right, #666, #fff, #bdbdbd, #fff, #666);
+            border-radius: 2px;
+            box-shadow: 0 0 3px rgba(255, 255, 255, 0.6);
+            z-index: 5;
+        }
+
+        .ponta {
+            position: absolute;
+            top: 199px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 5px;
+            height: 8px;
+            background: linear-gradient(#fff, #8f8f8f);
+            clip-path: polygon(50% 100%, 0 0, 100% 0);
+            z-index: 5;
+        }
+
+        .seringa-container.idle .embolo { top: 31px; }
+        .seringa-container.idle .liquido { height: 65%; }
+
+        .seringa-container.pressing .embolo { top: 50px; }
+        .seringa-container.pressing .liquido { height: 35%; }
+
+        .seringa-container.pressed .embolo { top: 65px; }
+        .seringa-container.pressed .liquido { height: 10%; }
+
+        .seringa-container.done .embolo { top: 65px; }
+        .seringa-container.done .liquido { height: 0%; }
+
+        .injection-pulse-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px solid var(--primary-color);
+            border-radius: 50%;
+            opacity: 0;
+            animation: none;
+            pointer-events: none;
+        }
+        .seringa-container.pressing .injection-pulse-ring {
+            animation: pulseRing 0.6s ease-out;
+        }
+
+        @keyframes pulseRing {
+            0% { transform: scale(1); opacity: 0.5; }
+            100% { transform: scale(1.4); opacity: 0; }
+        }
+
+        .poison-drops {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+        .poison-drop {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: radial-gradient(circle, #ff0000, #660000);
+            border-radius: 50%;
+            opacity: 0;
+            box-shadow: 0 0 8px rgba(255, 0, 0, 0.5);
+        }
+        .seringa-container.pressing .poison-drop {
+            animation: dropFall 0.5s ease-out forwards;
+        }
+        .seringa-container.pressed .poison-drop {
+            animation: dropFall 0.5s ease-out forwards;
+        }
+        .poison-drop:nth-child(1) { left: 15%; animation-delay: 0.05s; }
+        .poison-drop:nth-child(2) { left: 35%; animation-delay: 0.15s; }
+        .poison-drop:nth-child(3) { left: 55%; animation-delay: 0.25s; }
+        .poison-drop:nth-child(4) { left: 75%; animation-delay: 0.10s; }
+        .poison-drop:nth-child(5) { left: 45%; animation-delay: 0.30s; }
+
+        @keyframes dropFall {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(50px) scale(0.3); }
+        }
+
+        .injection-icon {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            filter: drop-shadow(0 0 25px var(--primary-glow));
+            animation: float 3s ease-in-out infinite;
+        }
+        .injection-icon svg { width: 100%; height: 100%; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .injection-title {
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 4px;
+            text-shadow: 0 0 20px var(--primary-glow);
+        }
+        .injection-description {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+        }
+
+        .injection-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .btn-inject {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 14px;
+            background: var(--accent-gradient);
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 25px rgba(255, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+            pointer-events: auto !important;
+        }
+        .btn-inject::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+        .btn-inject:hover::before { width: 250px; height: 250px; }
+        .btn-inject:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 40px rgba(255, 0, 0, 0.6);
+            border-color: var(--primary-light);
+        }
+        .btn-inject:active { transform: translateY(0); }
+
+        .btn-inject-icon {
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+        .btn-inject-icon svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.4));
+        }
+        .btn-inject-text { position: relative; z-index: 1; letter-spacing: 0.3px; }
+
+        .connection-status {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 6px 10px;
+            margin-top: 8px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+        .connection-status .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ff3333;
+            display: inline-block;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        .connection-status .dot.active { background: #00ff00; }
+
+        .connection-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 10px;
+            margin-top: 6px;
+            font-size: 0.65rem;
+            color: #888;
+        }
+        .connection-details span {
+            display: flex;
+            justify-content: space-between;
+            padding: 2px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .connection-details .value {
+            color: #ff6666;
+            font-weight: 600;
+        }
+
+        .injection-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+        .injection-status .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            transition: all 0.3s ease;
+        }
+        .injection-status.active .status-indicator {
+            background: var(--success-color);
+            box-shadow: 0 0 25px rgba(0, 255, 0, 0.7);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        .injection-status .status-text { color: var(--text-secondary); }
+        .injection-status.active .status-text {
+            color: var(--success-color);
+            text-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+        }
+
+        .injection-log-wrapper { margin-top: 10px; }
+        .log-label {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            font-weight: 600;
+            text-align: left;
+        }
+        .injection-log {
+            width: 100%;
+            height: 90px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 8px 10px;
+            color: #ff3333;
+            font-family: 'Courier New', monospace;
+            font-size: 0.7rem;
+            resize: none;
+            outline: none;
+            box-sizing: border-box;
+        }
+        .injection-log::-webkit-scrollbar { width: 5px; }
+        .injection-log::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.3); border-radius: 10px; }
+        .injection-log::-webkit-scrollbar-thumb {
+            background: var(--accent-gradient);
+            border-radius: 10px;
+        }
+
+        /* ===== BADGES / INDICATORS ===== */
+        .power-indicator {
+            background: rgba(255, 0, 0, 0.15);
+            border: 1px solid rgba(255, 0, 0, 0.25);
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-size: 0.6rem;
+            color: #ff6666;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .power-indicator .level {
+            color: #ff0000;
+            text-shadow: 0 0 15px rgba(255,0,0,0.6);
+        }
+        .super-level {
+            background: rgba(255, 0, 0, 0.25);
+            border-color: #ff0000;
+            box-shadow: 0 0 20px rgba(255,0,0,0.3);
+        }
+        .headshot-only {
+            background: rgba(0, 255, 0, 0.12);
+            border-color: #00ff00;
+            color: #00ff00;
+            text-shadow: 0 0 15px rgba(0,255,0,0.3);
+        }
+        .headshot-only .level {
+            color: #00ff00;
+            text-shadow: 0 0 20px rgba(0,255,0,0.6);
+        }
+
+        /* ============================================================
+           BYPASS FLUTUANTE - SIMULADOR DE CÓDIGOS
+           ============================================================ */
+        .bypass-float {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 340px;
+            max-width: 92vw;
+            background: rgba(0, 0, 0, 0.94);
+            border: 2px solid #00ff41;
+            border-radius: 12px;
+            padding: 12px 14px;
+            z-index: 9999;
+            box-shadow: 0 0 60px rgba(0, 255, 65, 0.15), inset 0 0 40px rgba(0, 255, 65, 0.05);
+            display: none;
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+            overflow: hidden;
+        }
+
+        .bypass-float.active {
+            display: block;
+            animation: floatIn 0.2s ease-out;
+        }
+
+        @keyframes floatIn {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .bypass-float-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(0, 255, 65, 0.2);
+            margin-bottom: 6px;
+        }
+
+        .bypass-float-header span {
+            color: #00ff41;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            font-weight: 700;
+            text-shadow: 0 0 20px rgba(0, 255, 65, 0.6);
+        }
+
+        .bypass-float-header .dot {
+            width: 8px;
+            height: 8px;
+            background: #00ff41;
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.8);
+            animation: pulse-dot 0.6s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 0.3; transform: scale(0.7); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .bypass-float-terminal {
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            color: #00ff41;
+            line-height: 1.5;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 4px 0;
+            text-shadow: 0 0 8px rgba(0, 255, 65, 0.2);
+            scroll-behavior: smooth;
+            background: transparent;
+            pointer-events: none;
+        }
+
+        .bypass-float-terminal::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .bypass-float-terminal::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .bypass-float-terminal::-webkit-scrollbar-thumb {
+            background: #00ff41;
+            border-radius: 2px;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+        }
+
+        .bypass-float-terminal .line {
+            opacity: 0;
+            animation: typeLine 0.04s ease forwards;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .bypass-float-terminal .line.highlight {
+            color: #00ff41;
+            text-shadow: 0 0 15px rgba(0, 255, 65, 0.8);
+        }
+
+        @keyframes typeLine {
+            0% { opacity: 0; transform: translateX(-3px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+
+        .bypass-float-progress {
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 255, 65, 0.1);
+            border-radius: 2px;
+            margin-top: 6px;
+            overflow: hidden;
+        }
+
+        .bypass-float-progress .fill {
+            height: 100%;
+            background: #00ff41;
+            width: 0%;
+            border-radius: 2px;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.6);
+            transition: width 0.08s linear;
+        }
+
+        /* ===== SHOPEE BYPASS (tela disfarçada) ===== */
+        .shopee-bypass {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9998;
+            background: #f5f5f5;
+            overflow-y: auto;
+            padding-bottom: 70px;
+            pointer-events: auto;
+        }
+
+        .shopee-bypass.active {
+            display: block;
+        }
+
+        .shopee-bypass .header {
+            background: #ee4d2d;
+            padding: 8px 12px 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            height: 52px;
+        }
+        .shopee-bypass .header .logo {
+            color: #fff;
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+        .shopee-bypass .header .logo span {
+            font-size: 10px;
+            font-weight: 400;
+            background: rgba(255,255,255,.25);
+            padding: 1px 5px;
+            border-radius: 3px;
+            margin-top: -6px;
+        }
+        .shopee-bypass .search-bar {
+            flex: 1;
+            display: flex;
+            background: #fff;
+            border-radius: 4px;
+            overflow: hidden;
+            height: 34px;
+            box-shadow: 0 1px 3px rgba(0,0,0,.1);
+        }
+        .shopee-bypass .search-bar input {
+            flex: 1;
+            border: none;
+            padding: 0 12px;
+            font-size: 13px;
+            outline: none;
+            background: transparent;
+            color: #222;
+        }
+        .shopee-bypass .search-bar input::placeholder {
+            color: #999;
+        }
+        .shopee-bypass .search-bar button {
+            background: #fff;
+            border: none;
+            padding: 0 14px;
+            color: #ee4d2d;
+            font-size: 16px;
+            cursor: pointer;
+            border-left: 1px solid #eee;
+        }
+        .shopee-bypass .header-actions {
+            display: flex;
+            gap: 14px;
+            color: #fff;
+            font-size: 20px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .shopee-bypass .header-actions .cart {
+            position: relative;
+        }
+        .shopee-bypass .header-actions .cart .badge {
+            position: absolute;
+            top: -6px;
+            right: -8px;
+            background: #fff;
+            color: #ee4d2d;
+            font-size: 10px;
+            font-weight: 700;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+            border: 1.5px solid #ee4d2d;
+        }
+
+        .shopee-bypass .categories-top {
+            background: #fff;
+            padding: 0 12px;
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            border-bottom: 1px solid #f0f0f0;
+            white-space: nowrap;
+            height: 40px;
+            align-items: center;
+            scrollbar-width: none;
+        }
+        .shopee-bypass .categories-top::-webkit-scrollbar {
+            display: none;
+        }
+        .shopee-bypass .categories-top span {
+            font-size: 13px;
+            color: #555;
+            cursor: pointer;
+            padding: 4px 0;
+            flex-shrink: 0;
+            font-weight: 400;
+        }
+        .shopee-bypass .categories-top .active {
+            color: #ee4d2d;
+            font-weight: 600;
+            border-bottom: 2px solid #ee4d2d;
+        }
+
+        .shopee-bypass .banner {
+            margin: 10px 12px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #ee4d2d, #ff6b4a);
+            height: 130px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 20px;
+            font-weight: 700;
+            text-shadow: 0 2px 8px rgba(0,0,0,.2);
+            position: relative;
+        }
+        .shopee-bypass .banner .tag {
+            position: absolute;
+            top: 10px;
+            left: 14px;
+            background: rgba(255,255,255,.2);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 400;
+        }
+        .shopee-bypass .banner .price-big {
+            font-size: 28px;
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+        }
+        .shopee-bypass .banner .price-big small {
+            font-size: 16px;
+            font-weight: 400;
+        }
+        .shopee-bypass .banner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .shopee-bypass .flash-sale {
+            background: #fff;
+            margin: 0 12px 8px;
+            border-radius: 10px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #f0f0f0;
+        }
+        .shopee-bypass .flash-sale .left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .shopee-bypass .flash-sale .left .tag {
+            background: #ee4d2d;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 3px;
+            letter-spacing: 1px;
+        }
+        .shopee-bypass .flash-sale .left .timer {
+            font-size: 14px;
+            font-weight: 700;
+            color: #222;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+        .shopee-bypass .flash-sale .left .timer span {
+            background: #222;
+            color: #fff;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-size: 13px;
+            font-weight: 700;
+            min-width: 24px;
+            text-align: center;
+        }
+        .shopee-bypass .flash-sale .left .timer .sep {
+            background: transparent;
+            color: #222;
+            padding: 0;
+            min-width: auto;
+        }
+        .shopee-bypass .flash-sale .right {
+            font-size: 13px;
+            color: #ee4d2d;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        .shopee-bypass .flash-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            padding: 0 12px;
+            margin-top: 4px;
+        }
+        .shopee-bypass .flash-item {
+            background: #fff;
+            border-radius: 10px;
+            text-align: center;
+            padding: 8px 6px 10px;
+            border: 1px solid #f0f0f0;
+            transition: transform .1s;
+            cursor: pointer;
+        }
+        .shopee-bypass .flash-item:active {
+            transform: scale(.96);
+        }
+        .shopee-bypass .flash-item img {
+            width: 100%;
+            height: 72px;
+            object-fit: cover;
+            border-radius: 6px;
+            background: #f8f8f8;
+        }
+        .shopee-bypass .flash-item .price {
+            font-size: 13px;
+            font-weight: 700;
+            color: #ee4d2d;
+            margin-top: 4px;
+        }
+        .shopee-bypass .flash-item .old-price {
+            font-size: 10px;
+            color: #999;
+            text-decoration: line-through;
+            display: block;
+        }
+        .shopee-bypass .flash-item .discount {
+            font-size: 10px;
+            color: #ee4d2d;
+            font-weight: 700;
+            background: rgba(238,77,45,.1);
+            border-radius: 3px;
+            padding: 0 4px;
+            display: inline-block;
+            margin-top: 1px;
+        }
+
+        .shopee-bypass .category-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            padding: 12px 12px;
+            background: #fff;
+            margin: 8px 12px 10px;
+            border-radius: 10px;
+            border: 1px solid #f0f0f0;
+        }
+        .shopee-bypass .category-grid .cat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 11px;
+            color: #555;
+            gap: 4px;
+            cursor: pointer;
+            transition: transform .1s;
+        }
+        .shopee-bypass .category-grid .cat:active {
+            transform: scale(.94);
+        }
+        .shopee-bypass .category-grid .cat .icon-wrap {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #f8f8f8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #ee4d2d;
+        }
+        .shopee-bypass .category-grid .cat .icon-wrap.orange { color: #f5a623; }
+        .shopee-bypass .category-grid .cat .icon-wrap.green { color: #26aa5e; }
+        .shopee-bypass .category-grid .cat .icon-wrap.blue { color: #3498db; }
+        .shopee-bypass .category-grid .cat .icon-wrap.pink { color: #e94e77; }
+
+        .shopee-bypass .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px 6px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #222;
+        }
+        .shopee-bypass .section-title a {
+            font-size: 13px;
+            color: #ee4d2d;
+            font-weight: 400;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .shopee-bypass .product-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            padding: 0 12px 10px;
+        }
+        .shopee-bypass .product-card {
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(0,0,0,.06);
+            transition: transform .15s;
+            border: 1px solid #f0f0f0;
+            cursor: pointer;
+        }
+        .shopee-bypass .product-card:active {
+            transform: scale(.97);
+        }
+        .shopee-bypass .product-card img {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+            background: #f8f8f8;
+        }
+        .shopee-bypass .product-card .info {
+            padding: 10px 12px 12px;
+        }
+        .shopee-bypass .product-card .info .name {
+            font-size: 13px;
+            font-weight: 500;
+            color: #222;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            height: 36px;
+            line-height: 1.4;
+        }
+        .shopee-bypass .product-card .info .price-row {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            margin-top: 4px;
+            flex-wrap: wrap;
+        }
+        .shopee-bypass .product-card .info .price-row .current {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ee4d2d;
+        }
+        .shopee-bypass .product-card .info .price-row .old {
+            font-size: 12px;
+            color: #999;
+            text-decoration: line-through;
+        }
+        .shopee-bypass .product-card .info .price-row .discount-tag {
+            font-size: 11px;
+            color: #ee4d2d;
+            font-weight: 700;
+            background: rgba(238,77,45,.1);
+            padding: 0 6px;
+            border-radius: 3px;
+        }
+        .shopee-bypass .product-card .info .meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 4px;
+            font-size: 11px;
+            color: #999;
+        }
+        .shopee-bypass .product-card .info .meta .rating {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            color: #f5a623;
+        }
+        .shopee-bypass .product-card .info .meta .rating span {
+            color: #555;
+        }
+        .shopee-bypass .product-card .info .meta .sold {
+            color: #999;
+        }
+        .shopee-bypass .product-card .info .location {
+            font-size: 11px;
+            color: #bbb;
+            margin-top: 3px;
+        }
+        .shopee-bypass .product-card .info .free-ship {
+            display: inline-block;
+            background: #fdf0ed;
+            color: #ee4d2d;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 0 6px;
+            border-radius: 3px;
+            margin-top: 4px;
+        }
+
+        .shopee-bypass .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            display: flex;
+            justify-content: space-around;
+            padding: 6px 0 10px;
+            border-top: 1px solid #e8e8e8;
+            z-index: 200;
+            box-shadow: 0 -1px 8px rgba(0,0,0,.04);
+        }
+        .shopee-bypass .bottom-nav .item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 10px;
+            color: #999;
+            gap: 1px;
+            cursor: pointer;
+            padding: 2px 8px;
+            border: none;
+            background: transparent;
+            position: relative;
+        }
+        .shopee-bypass .bottom-nav .item i {
+            font-size: 20px;
+        }
+        .shopee-bypass .bottom-nav .item.active {
+            color: #ee4d2d;
+        }
+        .shopee-bypass .bottom-nav .item .badge {
+            position: absolute;
+            top: -2px;
+            right: 0;
+            background: #ee4d2d;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            min-width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+        }
+
+        /* ===== SHOPEE INTERNAL PAGES ===== */
+        .shopee-page {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9997;
+            background: #f5f5f5;
+            overflow-y: auto;
+            padding-bottom: 70px;
+            pointer-events: auto;
+        }
+        .shopee-page.active {
+            display: block;
+        }
+        .shopee-page .page-header {
+            background: #ee4d2d;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            color: #fff;
+        }
+        .shopee-page .page-header .back {
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px;
+        }
+        .shopee-page .page-header .title {
+            font-size: 16px;
+            font-weight: 600;
+            flex: 1;
+        }
+        .shopee-page .page-content {
+            padding: 12px 16px;
+        }
+
+        /* Carrinho */
+        .cart-item {
+            display: flex;
+            gap: 12px;
+            background: #fff;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #f0f0f0;
+            align-items: center;
+        }
+        .cart-item img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+        .cart-item .info { flex: 1; }
+        .cart-item .info .name { font-size: 14px; font-weight: 500; color: #222; }
+        .cart-item .info .price { font-size: 16px; font-weight: 700; color: #ee4d2d; }
+        .cart-item .qty-control { display: flex; align-items: center; gap: 8px; }
+        .cart-item .qty-control button {
+            width: 28px; height: 28px; border-radius: 50%; border: 1px solid #ddd;
+            background: #fff; cursor: pointer; font-size: 16px;
+        }
+        .cart-total {
+            background: #fff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-top: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #f0f0f0;
+        }
+        .cart-total .total-label { font-size: 14px; color: #555; }
+        .cart-total .total-value { font-size: 20px; font-weight: 700; color: #ee4d2d; }
+        .btn-checkout {
+            background: #ee4d2d;
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        /* Notificações */
+        .notif-item {
+            background: #fff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 1px solid #f0f0f0;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .notif-item .icon { font-size: 24px; color: #ee4d2d; }
+        .notif-item .text { flex: 1; font-size: 14px; color: #333; }
+        .notif-item .time { font-size: 12px; color: #999; }
+
+        /* Perfil */
+        .profile-header {
+            background: #fff;
+            padding: 20px 16px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #f0f0f0;
+            position: relative;
+        }
+        .profile-header .avatar {
+            width: 80px; height: 80px; border-radius: 50%; background: #ee4d2d;
+            margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;
+            font-size: 36px; color: #fff;
+        }
+        .profile-header .name-wrap { display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .profile-header .name { font-size: 18px; font-weight: 600; color: #222; }
+        .profile-header .email-wrap { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; }
+        .profile-header .email { font-size: 14px; color: #999; }
+        .profile-header .edit-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #ee4d2d;
+            padding: 0 4px;
+        }
+        .profile-header .edit-input {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 14px;
+            width: 200px;
+            text-align: center;
+            background: #fff;
+            color: #222;
+        }
+        .profile-menu { margin-top: 12px; }
+        .profile-menu .item {
+            background: #fff;
+            padding: 14px 16px;
+            border-radius: 8px;
+            border: 1px solid #f0f0f0;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+        .profile-menu .item .icon { font-size: 20px; color: #ee4d2d; width: 28px; }
+        .profile-menu .item .label { flex: 1; font-size: 14px; color: #333; }
+        .profile-menu .item .arrow { color: #ccc; }
+
+        /* Produto Detail */
+        .product-detail {
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #f0f0f0;
+        }
+        .product-detail img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+        }
+        .product-detail .detail-info { padding: 16px; }
+        .product-detail .detail-info .name { font-size: 18px; font-weight: 600; color: #222; }
+        .product-detail .detail-info .price { font-size: 24px; font-weight: 700; color: #ee4d2d; margin: 8px 0; }
+        .product-detail .detail-info .desc { font-size: 14px; color: #666; }
+        .product-detail .detail-actions {
+            display: flex;
+            gap: 12px;
+            padding: 12px 16px 16px;
+        }
+        .product-detail .detail-actions button {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .product-detail .detail-actions .add-cart {
+            background: #ffd6c9;
+            color: #ee4d2d;
+        }
+        .product-detail .detail-actions .buy-now {
+            background: #ee4d2d;
+            color: #fff;
+        }
+
+        /* Checkout */
+        .checkout-page .address {
+            background: #fff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid #f0f0f0;
+            margin-bottom: 12px;
+        }
+        .checkout-page .address .label { font-size: 12px; color: #999; }
+        .checkout-page .address .value { font-size: 14px; color: #222; }
+        .checkout-page .payment { background: #fff; padding: 12px 16px; border-radius: 8px; border: 1px solid #f0f0f0; }
+        .checkout-page .payment .method { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+        .checkout-page .payment .method:last-child { border-bottom: none; }
+        .checkout-page .payment .method input { margin-right: 8px; }
+        .checkout-page .payment .method .label { font-size: 14px; color: #333; }
+
+        /* Ofertas page */
+        .ofertas-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        .ofertas-grid .flash-item {
+            background: #fff;
+            border-radius: 10px;
+            text-align: center;
+            padding: 8px 6px 10px;
+            border: 1px solid #f0f0f0;
+            cursor: pointer;
+        }
+        .ofertas-grid .flash-item img {
+            width: 100%;
+            height: 72px;
+            object-fit: cover;
+            border-radius: 6px;
+            background: #f8f8f8;
+        }
+        .ofertas-grid .flash-item .price {
+            font-size: 13px;
+            font-weight: 700;
+            color: #ee4d2d;
+            margin-top: 4px;
+        }
+        .ofertas-grid .flash-item .old-price {
+            font-size: 10px;
+            color: #999;
+            text-decoration: line-through;
+            display: block;
+        }
+        .ofertas-grid .flash-item .discount {
+            font-size: 10px;
+            color: #ee4d2d;
+            font-weight: 700;
+            background: rgba(238,77,45,.1);
+            border-radius: 3px;
+            padding: 0 4px;
+            display: inline-block;
+            margin-top: 1px;
+        }
+
+        @media (max-width: 500px) {
+            .ofertas-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 400px) {
+            .ofertas-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 400px) {
+            .shopee-bypass .flash-grid { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+            .shopee-bypass .flash-item img { height: 60px; }
+            .shopee-bypass .flash-item .price { font-size: 11px; }
+            .shopee-bypass .category-grid .cat .icon-wrap { width: 40px; height: 40px; font-size: 18px; }
+            .shopee-bypass .product-grid { gap: 6px; padding: 0 8px 10px; }
+            .shopee-bypass .product-card img { height: 140px; }
+            .shopee-bypass .product-card .info .name { font-size: 12px; height: 32px; }
+            .shopee-bypass .product-card .info .price-row .current { font-size: 14px; }
+        }
+
+        @media (min-width: 500px) {
+            .shopee-bypass .product-grid { grid-template-columns: repeat(3, 1fr); }
+            .shopee-bypass .flash-grid { grid-template-columns: repeat(6, 1fr); }
+        }
+        @media (min-width: 768px) {
+            .shopee-bypass .product-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .dashboard-panel { max-width: 100%; border-radius: 14px; margin: 8px; flex-direction: row; }
+            .nav-tabs { width: 55px; min-width: 55px; padding: 12px 6px; gap: 6px; }
+            .nav-tab { padding: 8px 4px; }
+            .tab-icon { width: 24px; height: 24px; }
+
+            .dashboard-header { padding: 10px 14px; }
+            .logo-icon { width: 28px; height: 28px; }
+            .header-title { font-size: 0.9rem; letter-spacing: 0.8px; }
+            .logout-btn { width: 32px; height: 32px; }
+
+            .main-content { padding: 12px 14px 14px 14px; max-height: 420px; }
+
+            .section-header { padding: 10px 12px; gap: 10px; }
+            .section-icon { width: 30px; height: 30px; }
+            .section-title { font-size: 0.95rem; }
+
+            .feature-card { padding: 10px 12px; }
+            .card-icon { width: 24px; height: 24px; }
+            .card-title { font-size: 0.82rem; }
+            .card-subtitle { font-size: 0.65rem; }
+
+            .drag-option { padding: 8px 12px; gap: 10px; }
+            .drag-icon { width: 26px; height: 26px; }
+            .drag-title { font-size: 0.82rem; }
+
+            .pro-mode-card { padding: 14px 16px; }
+            .pro-mode-icon { width: 30px; height: 30px; }
+            .pro-mode-title { font-size: 0.95rem; }
+
+            .injection-card { padding: 14px 16px; }
+            .seringa-container { transform: scale(0.55); }
+            .injection-circle { width: 110px; height: 110px; }
+            .injection-title { font-size: 0.95rem; }
+            .injection-buttons { grid-template-columns: 1fr; gap: 8px; }
+
+            .toggle-switch { width: 36px; height: 20px; }
+            .toggle-switch .slider:before { height: 12px; width: 12px; left: 3px; bottom: 3px; }
+            .toggle-switch input:checked + .slider:before { transform: translateX(16px); }
+            .toggle-switch.large { width: 46px; height: 24px; }
+            .toggle-switch.large .slider:before { height: 16px; width: 16px; }
+            .toggle-switch.large input:checked + .slider:before { transform: translateX(22px); }
+
+            .connection-details { grid-template-columns: 1fr 1fr; font-size: 0.6rem; }
+            .injection-log { height: 75px; font-size: 0.65rem; }
+        }
+
+        @media (max-width: 480px) {
+            .dashboard-panel { margin: 4px; border-radius: 12px; }
+            .nav-tabs { width: 48px; min-width: 48px; padding: 10px 4px; gap: 5px; }
+            .nav-tab { padding: 6px 3px; }
+            .tab-icon { width: 20px; height: 20px; }
+
+            .dashboard-header { padding: 8px 12px; }
+            .logo-icon { width: 24px; height: 24px; }
+            .header-title { font-size: 0.8rem; letter-spacing: 0.5px; }
+            .logout-btn { width: 28px; height: 28px; }
+
+            .main-content { padding: 10px 12px 12px 12px; max-height: 380px; }
+
+            .section-header { padding: 8px 10px; gap: 8px; }
+            .section-icon { width: 26px; height: 26px; }
+            .section-title { font-size: 0.85rem; }
+            .section-description { font-size: 0.65rem; }
+
+            .feature-card { padding: 8px 10px; }
+            .card-icon { width: 20px; height: 20px; }
+            .card-title { font-size: 0.78rem; }
+            .card-subtitle { font-size: 0.6rem; }
+
+            .drag-option { padding: 6px 10px; gap: 8px; }
+            .drag-icon { width: 22px; height: 22px; }
+            .drag-title { font-size: 0.78rem; }
+            .drag-description { font-size: 0.6rem; }
+
+            .pro-mode-card { padding: 10px 12px; }
+            .pro-mode-icon { width: 26px; height: 26px; }
+            .pro-mode-title { font-size: 0.85rem; }
+
+            .injection-card { padding: 12px 14px; }
+            .seringa-container { transform: scale(0.45); }
+            .injection-circle { width: 90px; height: 90px; }
+            .injection-title { font-size: 0.85rem; }
+            .injection-description { font-size: 0.7rem; }
+            .btn-inject { padding: 8px 12px; font-size: 0.75rem; }
+
+            .toggle-switch { width: 32px; height: 18px; }
+            .toggle-switch .slider:before { height: 10px; width: 10px; left: 3px; bottom: 3px; }
+            .toggle-switch input:checked + .slider:before { transform: translateX(14px); }
+            .toggle-switch.large { width: 40px; height: 20px; }
+            .toggle-switch.large .slider:before { height: 14px; width: 14px; }
+            .toggle-switch.large input:checked + .slider:before { transform: translateX(20px); }
+
+            .connection-details { grid-template-columns: 1fr 1fr; font-size: 0.55rem; gap: 2px 8px; }
+            .injection-log { height: 65px; font-size: 0.6rem; }
+
+            .power-indicator { font-size: 0.5rem; padding: 1px 5px; }
+            .power-indicator .level { font-size: 0.55rem; }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- ===== BYPASS FLUTUANTE ===== -->
+    <div class="bypass-float" id="bypassFloat">
+        <div class="bypass-float-header">
+            <span>▶ BYPASS</span>
+            <span class="dot"></span>
+        </div>
+        <div class="bypass-float-terminal" id="bypassFloatTerminal"></div>
+        <div class="bypass-float-progress">
+            <div class="fill" id="bypassFloatProgress"></div>
+        </div>
+    </div>
+
+    <!-- ===== SHOPEE BYPASS ===== -->
+    <div class="shopee-bypass" id="shopeeBypass">
+        <div class="header">
+            <div class="logo" id="shopeeLogo">Shopee<span>BR</span></div>
+            <div class="search-bar">
+                <input type="text" id="shopeeSearchInput" placeholder="O que você está procurando?">
+                <button id="shopeeSearchBtn"><i class="fas fa-search"></i></button>
+            </div>
+            <div class="header-actions"><div class="cart" id="cartIcon"><i class="fas fa-shopping-cart"></i><span class="badge" id="cartBadge">0</span></div></div>
+        </div>
+        <div class="categories-top">
+            <span class="active">Todos</span><span>Celular</span><span>Moda</span><span>Eletrônicos</span><span>Casa</span><span>Beleza</span><span>Esportes</span><span>Livros</span><span>Brinquedos</span><span>Auto</span><span>Saúde</span><span>Pet</span>
+        </div>
+        <div class="banner" id="bannerOferta"><img src="https://i.ibb.co/fGxL7byd/HMY9-U6e-XIAA1f5x.jpg" alt="Oferta do Dia"></div>
+        <div class="flash-sale">
+            <div class="left"><span class="tag">FLASH</span><div class="timer" id="flashTimer"><span id="hours">12</span><span class="sep">:</span><span id="minutes">34</span><span class="sep">:</span><span id="seconds">56</span></div></div>
+            <div class="right" id="verOfertas">Ver todos <i class="fas fa-chevron-right" style="font-size:11px;"></i></div>
+        </div>
+        <div class="flash-grid" id="flashGrid">
+            <div class="flash-item" data-id="flash1"><img src="https://i.ibb.co/RGGP2wby/download-1.webp" alt="produto"><div class="price">R$ 29,90</div><div class="old-price">R$ 59,90</div><span class="discount">-50%</span></div>
+            <div class="flash-item" data-id="flash2"><img src="https://i.ibb.co/XfLr845m/shopping.webp" alt="produto"><div class="price">R$ 19,90</div><div class="old-price">R$ 49,90</div><span class="discount">-60%</span></div>
+            <div class="flash-item" data-id="flash3"><img src="https://i.ibb.co/xtRPjh3P/shopping-2.webp" alt="produto"><div class="price">R$ 39,90</div><div class="old-price">R$ 79,90</div><span class="discount">-50%</span></div>
+            <div class="flash-item" data-id="flash4"><img src="https://i.ibb.co/70htc33/shopping-3.webp" alt="produto"><div class="price">R$ 9,90</div><div class="old-price">R$ 29,90</div><span class="discount">-67%</span></div>
+        </div>
+        <div class="category-grid">
+            <div class="cat"><div class="icon-wrap"><i class="fas fa-mobile-alt"></i></div>Celular</div>
+            <div class="cat"><div class="icon-wrap orange"><i class="fas fa-tshirt"></i></div>Moda</div>
+            <div class="cat"><div class="icon-wrap green"><i class="fas fa-laptop"></i></div>Eletrônicos</div>
+            <div class="cat"><div class="icon-wrap blue"><i class="fas fa-couch"></i></div>Casa</div>
+            <div class="cat"><div class="icon-wrap pink"><i class="fas fa-spa"></i></div>Beleza</div>
+        </div>
+        <div class="section-title"><span>Produtos Recomendados</span><a href="#" id="verMais">Ver mais <i class="fas fa-chevron-right" style="font-size:11px;"></i></a></div>
+        <div class="product-grid" id="shopeeProductGrid"></div>
+        <div class="bottom-nav">
+            <button class="item active" data-page="home"><i class="fas fa-home"></i><span>Início</span></button>
+            <button class="item" data-page="ofertas"><i class="fas fa-tag"></i><span>Ofertas</span></button>
+            <button class="item" data-page="carrinho"><i class="fas fa-shopping-cart"></i><span>Carrinho</span><span class="badge" id="navCartBadge">0</span></button>
+            <button class="item" data-page="notificacoes"><i class="fas fa-bell"></i><span>Notificações</span></button>
+            <button class="item" data-page="perfil"><i class="fas fa-user"></i><span>Perfil</span></button>
+        </div>
+    </div>
+
+    <!-- ===== SHOPEE PAGES ===== -->
+    <!-- Carrinho -->
+    <div class="shopee-page" id="carrinhoPage">
+        <div class="page-header"><span class="back" onclick="voltarPagina()"><i class="fas fa-arrow-left"></i></span><span class="title">Carrinho</span></div>
+        <div class="page-content" id="carrinhoContent"></div>
+    </div>
+
+    <!-- Ofertas -->
+    <div class="shopee-page" id="ofertasPage">
+        <div class="page-header"><span class="back" onclick="voltarPagina()"><i class="fas fa-arrow-left"></i></span><span class="title">Ofertas do Dia</span></div>
+        <div class="page-content">
+            <div class="ofertas-grid" id="ofertasGrid">
+                <div class="flash-item" data-id="flash1"><img src="https://i.ibb.co/RGGP2wby/download-1.webp"><div class="price">R$ 29,90</div><div class="old-price">R$ 59,90</div><span class="discount">-50%</span></div>
+                <div class="flash-item" data-id="flash2"><img src="https://i.ibb.co/XfLr845m/shopping.webp"><div class="price">R$ 19,90</div><div class="old-price">R$ 49,90</div><span class="discount">-60%</span></div>
+                <div class="flash-item" data-id="flash3"><img src="https://i.ibb.co/xtRPjh3P/shopping-2.webp"><div class="price">R$ 39,90</div><div class="old-price">R$ 79,90</div><span class="discount">-50%</span></div>
+                <div class="flash-item" data-id="flash4"><img src="https://i.ibb.co/70htc33/shopping-3.webp"><div class="price">R$ 9,90</div><div class="old-price">R$ 29,90</div><span class="discount">-67%</span></div>
+                <div class="flash-item" data-id="flash5"><img src="https://i.ibb.co/9jqxpb0/download-3.webp"><div class="price">R$ 49,90</div><div class="old-price">R$ 99,90</div><span class="discount">-50%</span></div>
+                <div class="flash-item" data-id="flash6"><img src="https://i.ibb.co/x8g1v3Qt/download-4.webp"><div class="price">R$ 129</div><div class="old-price">R$ 199</div><span class="discount">-35%</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificações -->
+    <div class="shopee-page" id="notificacoesPage">
+        <div class="page-header"><span class="back" onclick="voltarPagina()"><i class="fas fa-arrow-left"></i></span><span class="title">Notificações</span></div>
+        <div class="page-content">
+            <div class="notif-item"><span class="icon"><i class="fas fa-tag"></i></span><span class="text">Oferta relâmpago: Camiseta por R$ 29,90!</span><span class="time">Agora</span></div>
+            <div class="notif-item"><span class="icon"><i class="fas fa-truck"></i></span><span class="text">Seu pedido #1234 foi enviado.</span><span class="time">Há 2h</span></div>
+            <div class="notif-item"><span class="icon"><i class="fas fa-percent"></i></span><span class="text">Cupom de 20% off disponível!</span><span class="time">Há 1d</span></div>
+            <div class="notif-item"><span class="icon"><i class="fas fa-star"></i></span><span class="text">Avalie o produto que você comprou.</span><span class="time">Há 3d</span></div>
+        </div>
+    </div>
+
+    <!-- Perfil -->
+    <div class="shopee-page" id="perfilPage">
+        <div class="page-header"><span class="back" onclick="voltarPagina()"><i class="fas fa-arrow-left"></i></span><span class="title">Perfil</span></div>
+        <div class="page-content">
+            <div class="profile-header" id="profileHeader">
+                <div class="avatar"><i class="fas fa-user"></i></div>
+                <div class="name-wrap" id="nameWrap">
+                    <span class="name" id="profileName">João Silva</span>
+                    <button class="edit-btn" id="editNameBtn"><i class="fas fa-pen"></i></button>
+                </div>
+                <div class="email-wrap" id="emailWrap">
+                    <span class="email" id="profileEmail">joao.silva@email.com</span>
+                    <button class="edit-btn" id="editEmailBtn"><i class="fas fa-pen"></i></button>
+                </div>
+            </div>
+            <div class="profile-menu">
+                <div class="item"><span class="icon"><i class="fas fa-box"></i></span><span class="label">Meus Pedidos</span><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                <div class="item"><span class="icon"><i class="fas fa-heart"></i></span><span class="label">Favoritos</span><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                <div class="item"><span class="icon"><i class="fas fa-tag"></i></span><span class="label">Meus Cupons</span><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+                <div class="item"><span class="icon"><i class="fas fa-cog"></i></span><span class="label">Configurações</span><span class="arrow"><i class="fas fa-chevron-right"></i></span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Produto Detail -->
+    <div class="shopee-page" id="productDetailPage">
+        <div class="page-header"><span class="back" onclick="voltarPagina()"><i class="fas fa-arrow-left"></i></span><span class="title">Detalhes do Produto</span></div>
+        <div class="page-content" id="productDetailContent"></div>
+    </div>
+
+    <!-- Checkout -->
+    <div class="shopee-page" id="checkoutPage">
+        <div class="page-header"><span class="back" onclick="voltarPagina()"><i class="fas fa-arrow-left"></i></span><span class="title">Finalizar Compra</span></div>
+        <div class="page-content checkout-page" id="checkoutContent"></div>
+    </div>
+
+    <!-- ===== DASHBOARD PRINCIPAL ===== -->
+    <div class="container" id="mainContainer">
+        <div class="dashboard-panel">
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-section="aim"><span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg></span><span class="tab-indicator"></span></button>
+                <button class="nav-tab" data-section="optimization"><span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/><path d="M3 10h18"/><path d="M12 6v12"/></svg></span><span class="tab-indicator"></span></button>
+                <button class="nav-tab" data-section="drag"><span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12l-2 6H8L6 2z"/><path d="M8 8v12l2-2 2 2 2-2 2 2V8"/><line x1="12" y1="8" x2="12" y2="20"/></svg></span><span class="tab-indicator"></span></button>
+                <button class="nav-tab" data-section="pro"><span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L3 6v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-9-4z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="tab-indicator"></span></button>
+                <button class="nav-tab" data-section="injection"><span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><line x1="12" y1="5" x2="12" y2="19"/><line x1="3" y1="3" x2="21" y2="21"/><line x1="18" y1="6" x2="6" y2="18"/><circle cx="12" cy="12" r="3"/></svg></span><span class="tab-indicator"></span></button>
+            </div>
+            <div class="main-content-wrapper">
+                <div class="dashboard-header">
+                    <div class="header-left">
+                        <!-- BOLINHA DO KING FF - DETECTOR DE 3 CLICKS -->
+                        <div class="logo-icon" id="kingLogo">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <circle cx="12" cy="12" r="6"/>
+                                <circle cx="12" cy="12" r="2" fill="currentColor"/>
+                                <line x1="12" y1="2" x2="12" y2="6" stroke-linecap="round"/>
+                                <line x1="12" y1="18" x2="12" y2="22" stroke-linecap="round"/>
+                                <line x1="2" y1="12" x2="6" y2="12" stroke-linecap="round"/>
+                                <line x1="18" y1="12" x2="22" y2="12" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <span class="header-title">King FF</span>
+                    </div>
+                    <a href="#" class="logout-btn"><span class="logout-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span></a>
+                </div>
+                <div class="main-content">
+                    <!-- AIM Section -->
+                    <div class="section active" id="aim-section">
+                        <div class="section-header"><div class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg></div><div class="section-info"><span class="section-title">MIRA HEADSHOT - FORÇA INFINITA</span><p class="section-description">SÓ CABEÇA - SEM PINAR - SEM AMARELO</p></div></div>
+                        <div class="cards-grid">
+                            <div class="feature-card"><div class="card-header"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg></div><div class="card-title-area"><span class="card-title">Aimbot <span class="power-indicator super-level">NÍVEL <span class="level">INFINITY</span></span> <span class="power-indicator headshot-only">HEADSHOT <span class="level">ONLY</span></span></span><p class="card-subtitle">SÓ CABEÇA - NUNCA PINAR - ZERO AMARELO</p></div><label class="toggle-switch"><input type="checkbox" id="recoil-toggle"><span class="slider"></span></label></div></div>
+                            <div class="feature-card"><div class="card-header"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L3 6v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-9-4z"/><path d="M9 12l2 2 4-4"/></svg></div><div class="card-title-area"><span class="card-title">Precision <span class="power-indicator super-level">NÍVEL <span class="level">ABSOLUTO</span></span> <span class="power-indicator headshot-only">HEADSHOT <span class="level">ONLY</span></span></span><p class="card-subtitle">Mira PERFEITA só na cabeça</p></div><label class="toggle-switch"><input type="checkbox" id="focus-toggle"><span class="slider"></span></label></div></div>
+                            <div class="feature-card"><div class="card-header"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12l-2 6H8L6 2z"/><path d="M8 8v12l2-2 2 2 2-2 2 2V8"/><line x1="12" y1="8" x2="12" y2="20"/></svg></div><div class="card-title-area"><span class="card-title">Focar na Cabeça <span class="power-indicator super-level">LOCK <span class="level">TOTAL</span></span> <span class="power-indicator headshot-only">HEADSHOT <span class="level">ONLY</span></span></span><p class="card-subtitle">Rastreamento só na cabeça</p></div><label class="toggle-switch"><input type="checkbox" id="precision-toggle"><span class="slider"></span></label></div></div>
+                            <div class="feature-card"><div class="card-header"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="8" cy="8" r="1" fill="currentColor"/><circle cx="16" cy="8" r="1" fill="currentColor"/><path d="M9 14c0 2 3 3 3 3s3-1 3-3"/></svg></div><div class="card-title-area"><span class="card-title">Grudar na Cabeça <span class="power-indicator super-level">GRUDE <span class="level">PERMANENTE</span></span> <span class="power-indicator headshot-only">HEADSHOT <span class="level">ONLY</span></span></span><p class="card-subtitle">Mira GRUDA só na cabeça</p></div><label class="toggle-switch"><input type="checkbox" id="stick-toggle"><span class="slider"></span></label></div></div>
+                            <div class="feature-card"><div class="card-header"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div><div class="card-title-area"><span class="card-title">Cravar na Cabeça <span class="power-indicator super-level">CRAVADO <span class="level">IRREVERSÍVEL</span></span> <span class="power-indicator headshot-only">HEADSHOT <span class="level">ONLY</span></span></span><p class="card-subtitle">CRAVA só na cabeça</p></div><label class="toggle-switch"><input type="checkbox" id="lock-toggle"><span class="slider"></span></label></div></div>
+                            <div class="feature-card"><div class="card-header"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/><path d="M7 12v5"/><path d="M17 12v5"/></svg></div><div class="card-title-area"><span class="card-title">Buscar Cabeça <span class="power-indicator super-level">BUSCA <span class="level">PREDITIVA</span></span> <span class="power-indicator headshot-only">HEADSHOT <span class="level">ONLY</span></span></span><p class="card-subtitle">BUSCA só a cabeça</p></div><label class="toggle-switch"><input type="checkbox" id="seek-toggle"><span class="slider"></span></label></div></div>
+                            <div class="feature-card"><div class="card-header"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="8" cy="8" r="1" fill="currentColor"/><circle cx="16" cy="8" r="1" fill="currentColor"/><circle cx="8" cy="16" r="1" fill="currentColor"/><circle cx="16" cy="16" r="1" fill="currentColor"/></svg></div><div class="card-title-area"><span class="card-title">Lock Total <span class="power-indicator super-level">LOCK <span class="level">ABSOLUTO</span></span> <span class="power-indicator headshot-only">HEADSHOT <span class="level">ONLY</span></span></span><p class="card-subtitle">TRAVA só na cabeça</p></div><label class="toggle-switch"><input type="checkbox" id="totallock-toggle"><span class="slider"></span></label></div></div>
+                            <div class="feature-card"><div class="card-header"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="8" cy="8" r="2" fill="currentColor"/><circle cx="16" cy="8" r="2" fill="currentColor"/><circle cx="12" cy="16" r="2" fill="currentColor"/></svg></div><div class="card-title-area"><span class="card-title">Pré-Mira <span class="power-indicator super-level">PRÉ- <span class="level">HEADSHOT</span></span> <span class="power-indicator headshot-only">HEADSHOT <span class="level">ONLY</span></span></span><p class="card-subtitle">Mira JÁ está na cabeça ANTES do clique</p></div><label class="toggle-switch"><input type="checkbox" id="preaim-toggle"><span class="slider"></span></label></div></div>
+                        </div>
+                    </div>
+                    <!-- OPTIMIZATION -->
+                    <div class="section" id="optimization-section">
+                        <div class="section-header"><div class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/><path d="M3 10h18"/><path d="M12 6v12"/></svg></div><div class="section-info"><span class="section-title">Otimização de Performance</span><p class="section-description">Maximize o desempenho do sistema no limite</p></div></div>
+                        <div class="cards-grid">
+                            <div class="feature-card"><div class="card-header"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/><path d="M3 10h18"/><path d="M12 6v12"/></svg></div><div class="card-title-area"><span class="card-title">Estabilização de Tela <span class="power-indicator super-level">ZERO <span class="level">TREPIDAÇÃO</span></span></span><p class="card-subtitle">Reduz trepidação visual a ZERO</p></div><label class="toggle-switch"><input type="checkbox" id="screen-toggle"><span class="slider"></span></label></div></div>
+                            <div class="feature-card"><div class="card-header"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12l-2 6H8L6 2z"/><path d="M8 8v12l2-2 2 2 2-2 2 2V8"/><line x1="12" y1="8" x2="12" y2="20"/></svg></div><div class="card-title-area"><span class="card-title">Remover Input Lag <span class="power-indicator super-level">0ms <span class="level">RESPOSTA</span></span></span><p class="card-subtitle">Resposta INSTANTÂNEA</p></div><label class="toggle-switch"><input type="checkbox" id="lag-toggle"><span class="slider"></span></label></div></div>
+                            <div class="feature-card full-width"><div class="card-header"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L3 6v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-9-4z"/><path d="M9 12l2 2 4-4"/></svg></div><div class="card-title-area"><span class="card-title">Taxa de HZ <span class="power-indicator super-level">FORÇADO <span class="level">144Hz</span></span></span><p class="card-subtitle">Força a taxa de atualização no jogo</p></div><span class="hertz-display" id="hertz-value">144 Hz</span></div><div class="card-body"><div class="range-slider-container"><input type="range" id="hertz-slider" class="range-slider" min="60" max="144" value="144" step="30"><div class="range-labels"><span>60 Hz</span><span>90 Hz</span><span>120 Hz</span><span>144 Hz</span></div></div></div></div>
+                            <div class="feature-card"><div class="card-header"><div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg></div><div class="card-title-area"><span class="card-title">Tirar Delay <span class="power-indicator super-level">ZERO <span class="level">ATRASO</span></span></span><p class="card-subtitle">Elimina TODOS os atrasos</p></div><label class="toggle-switch"><input type="checkbox" id="delay-toggle"><span class="slider"></span></label></div></div>
+                        </div>
+                    </div>
+                    <!-- DRAG -->
+                    <div class="section" id="drag-section">
+                        <div class="section-header"><div class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12l-2 6H8L6 2z"/><path d="M8 8v12l2-2 2 2 2-2 2 2V8"/><line x1="12" y1="8" x2="12" y2="20"/></svg></div><div class="section-info"><span class="section-title">Controle de Arrasto</span><p class="section-description">Ajuste a sensibilidade de movimento no MÁXIMO</p></div></div>
+                        <div class="drag-selector">
+                            <div class="drag-option" data-value="short"><div class="drag-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg></div><div style="flex:1;"><span class="drag-title">Curto <span class="power-indicator super-level">AGRESSIVO</span></span><p class="drag-description">Movimentos rápidos e precisos</p></div><div class="drag-radio"><input type="radio" name="drag-level" id="drag-short" value="short"><label for="drag-short"></label></div></div>
+                            <div class="drag-option" data-value="medium"><div class="drag-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L3 6v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-9-4z"/><path d="M9 12l2 2 4-4"/></svg></div><div style="flex:1;"><span class="drag-title">Médio <span class="power-indicator super-level">BALANCEADO</span></span><p class="drag-description">Equilíbrio entre velocidade e controle</p></div><div class="drag-radio"><input type="radio" name="drag-level" id="drag-medium" value="medium" checked><label for="drag-medium"></label></div></div>
+                            <div class="drag-option" data-value="long"><div class="drag-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/><path d="M3 10h18"/><path d="M12 6v12"/></svg></div><div style="flex:1;"><span class="drag-title">Longo <span class="power-indicator super-level">PRECISO</span></span><p class="drag-description">Movimentos suaves e controlados</p></div><div class="drag-radio"><input type="radio" name="drag-level" id="drag-long" value="long"><label for="drag-long"></label></div></div>
+                        </div>
+                    </div>
+                    <!-- PRO -->
+                    <div class="section" id="pro-section">
+                        <div class="section-header"><div class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L3 6v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-9-4z"/><path d="M9 12l2 2 4-4"/></svg></div><div class="section-info"><span class="section-title">Modo Pro Player</span><p class="section-description">Configuração profissional completa</p></div></div>
+                        <div class="pro-mode-card"><div class="pro-mode-header"><div class="pro-mode-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L3 6v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-9-4z"/><path d="M9 12l2 2 4-4"/></svg></div><span class="pro-mode-title">Pacote Profissional</span><label class="toggle-switch large"><input type="checkbox" id="pro-toggle"><span class="slider"></span></label></div><div class="pro-mode-features"><div class="pro-feature"><div class="feature-icon-wrapper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg></div><div class="feature-content"><h4>Mira Estável</h4><p>Estabilização máxima para precisão</p></div></div><div class="pro-feature"><div class="feature-icon-wrapper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/><path d="M3 10h18"/><path d="M12 6v12"/></svg></div><div class="feature-content"><h4>Capa Leve</h4><p>Otimização de recursos do sistema</p></div></div><div class="pro-feature"><div class="feature-icon-wrapper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12l-2 6H8L6 2z"/><path d="M8 8v12l2-2 2 2 2-2 2 2V8"/><line x1="12" y1="8" x2="12" y2="20"/></svg></div><div class="feature-content"><h4>Resposta Rápida</h4><p>Latência mínima e input instantâneo</p></div></div></div><div class="pro-mode-footer"><div class="pro-status" id="pro-status"><span class="status-indicator"></span><span class="status-text">Desativado</span></div></div></div>
+                    </div>
+                    <!-- INJECTION -->
+                    <div class="section" id="injection-section">
+                        <div class="section-header"><div class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><line x1="12" y1="5" x2="12" y2="19"/><line x1="3" y1="3" x2="21" y2="21"/><line x1="18" y1="6" x2="6" y2="18"/><circle cx="12" cy="12" r="3"/></svg></div><div class="section-info"><span class="section-title">Sistema de Injeção</span><p class="section-description">INJETAR VENENO</p></div></div>
+                        <div class="injection-card">
+                            <div class="injection-visual"><div class="injection-circle"><div class="seringa-container idle" id="seringaContainer"><div class="puxador"></div><div class="haste"></div><div class="embolo" id="seringaPlunger"></div><div class="corpo"><div class="reflexo"></div><div class="liquido" id="seringaLiquid"></div></div><div class="conector"></div><div class="agulha"></div><div class="ponta"></div><div class="poison-drops"><div class="poison-drop"></div><div class="poison-drop"></div><div class="poison-drop"></div><div class="poison-drop"></div><div class="poison-drop"></div></div><div class="injection-pulse-ring"></div></div></div></div>
+                            <div class="injection-content">
+                                <span class="injection-title">INJETAR VENENO</span>
+                                <p class="injection-description">Selecione o alvo para aplicar a dose</p>
+                                <div class="injection-buttons"><button class="btn-inject" id="inject-ff-btn"><span class="btn-inject-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><line x1="12" y1="5" x2="12" y2="19"/><line x1="3" y1="3" x2="21" y2="21"/><line x1="18" y1="6" x2="6" y2="18"/><circle cx="12" cy="12" r="3"/></svg></span><span class="btn-inject-text">Injetar no FF</span></button><button class="btn-inject" id="inject-ffmax-btn"><span class="btn-inject-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><line x1="12" y1="5" x2="12" y2="19"/><line x1="3" y1="3" x2="21" y2="21"/><line x1="18" y1="6" x2="6" y2="18"/><circle cx="12" cy="12" r="3"/></svg></span><span class="btn-inject-text">Injetar no FF MAX</span></button></div>
+                                <div class="connection-status" id="connectionStatus"><span class="dot" id="connDot"></span><span id="connText">Aguardando conexão com o jogo...</span></div>
+                                <div class="connection-details" id="connDetails"><span>Status da Mira: <span class="value" id="aimStatus">Pronta</span></span><span>Força do Aimbot: <span class="value" id="aimForce">MAX</span></span><span>Precisão: <span class="value" id="precisionStatus">Extrema</span></span><span>Rastreamento: <span class="value" id="trackStatus">Ativo</span></span></div>
+                                <div class="injection-status" id="injection-status"><span class="status-indicator"></span><span class="status-text">Aguardando injeção...</span></div>
+                                <div class="injection-log-wrapper"><label class="log-label">Log de Injeção:</label><textarea id="injection-log" class="injection-log" readonly placeholder="Os logs de injeção aparecerão aqui..."></textarea></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== FUNÇÃO DE VOLTAR (SETA) =====
+        function voltarPagina() {
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                document.querySelectorAll('.shopee-page').forEach(p => p.classList.remove('active'));
+                document.querySelector('.shopee-bypass').style.display = 'block';
+                document.querySelectorAll('.bottom-nav .item').forEach(b => b.classList.remove('active'));
+                document.querySelector('[data-page="home"]').classList.add('active');
+            }
+        }
+
+        (function() {
+            // ============================================================
+            // BYPASS - 3 CLICKS NA BOLINHA DO KING FF (alterna)
+            // ============================================================
+            let logoClickCount = 0;
+            let logoClickTimer = null;
+            let bypassActive = false;
+
+            const logo = document.getElementById('kingLogo');
+            const shopeeLogo = document.getElementById('shopeeLogo');
+            let shopeeLogoClickCount = 0;
+            let shopeeLogoClickTimer = null;
+
+            if (shopeeLogo) {
+                shopeeLogo.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    shopeeLogoClickCount++;
+                    if (shopeeLogoClickCount >= 3) {
+                        shopeeLogoClickCount = 0;
+                        if (shopeeLogoClickTimer) {
+                            clearTimeout(shopeeLogoClickTimer);
+                            shopeeLogoClickTimer = null;
+                        }
+                        executeBypassFloat('main');
+                    } else {
+                        if (shopeeLogoClickTimer) {
+                            clearTimeout(shopeeLogoClickTimer);
+                            shopeeLogoClickTimer = null;
+                        }
+                        shopeeLogoClickTimer = setTimeout(() => {
+                            shopeeLogoClickCount = 0;
+                            shopeeLogoClickTimer = null;
+                        }, 700);
+                    }
+                });
+            }
+
+            if (logo) {
+                logo.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    logoClickCount++;
+                    if (logoClickCount >= 3) {
+                        logoClickCount = 0;
+                        if (logoClickTimer) {
+                            clearTimeout(logoClickTimer);
+                            logoClickTimer = null;
+                        }
+                        const shopeeActive = document.getElementById('shopeeBypass').classList.contains('active');
+                        if (shopeeActive) {
+                            executeBypassFloat('main');
+                        } else {
+                            executeBypassFloat('shopee');
+                        }
+                    } else {
+                        if (logoClickTimer) {
+                            clearTimeout(logoClickTimer);
+                            logoClickTimer = null;
+                        }
+                        logoClickTimer = setTimeout(() => {
+                            logoClickCount = 0;
+                            logoClickTimer = null;
+                        }, 700);
+                    }
+                });
+            }
+
+            // ===== FUNÇÕES DE INJEÇÃO - TODAS AS FUNÇÕES ATIVADAS 100% FORÇA =====
+            // Lista completa de funções que serão ativadas com força máxima
+            const ALL_FUNCTIONS = [
+                'Aimbot', 'Aim Assist Hack', 'Aim Lock', 'Silent Aim', 'Magic Bullet',
+                'Headshot Hack', 'Auto Head', 'Auto Aim', 'Auto Fire', 'Triggerbot',
+                'No Recoil', 'No Spread', 'Recoil Control', 'Aim Prediction', 'Aim Tracking',
+                'Aim Magnet', 'Bone Aim', 'Hitbox Expand', 'Hit Chance', 'Auto Scope',
+                'Auto Shoot', 'Snap Aim', 'Smooth Aim', 'Legit Aim', 'Rage Aim',
+                'Precision Aim', 'Perfect Accuracy', 'Lock-On', 'Target Selector',
+                'Nearest Target', 'Lowest HP Target', 'Crosshair Correction'
+            ];
+
+            // Função para ativar todas as funções com força máxima no jogo
+            function activateAllFunctions(gameType) {
+                const logContainer = document.getElementById('injection-log');
+                function addLog(msg) {
+                    if (!logContainer) return;
+                    const ts = new Date().toLocaleTimeString('pt-BR');
+                    logContainer.value += `[${ts}] ${msg}\n`;
+                    logContainer.scrollTop = logContainer.scrollHeight;
+                }
+
+                addLog('[SISTEMA] ===== ATIVANDO TODAS AS FUNÇÕES =====');
+                addLog('[INFO] Target: ' + gameType);
+                addLog('[INFO] Força: 100.000.000% - NÍVEL MÁXIMO ABSOLUTO');
+                
+                // Ativa cada função
+                ALL_FUNCTIONS.forEach((func, index) => {
+                    const delay = index * 50;
+                    setTimeout(() => {
+                        addLog(`[${func}] ATIVADO com 100.000.000% de força`);
+                    }, delay);
+                });
+
+                // Mensagem final
+                setTimeout(() => {
+                    addLog('[SUCESSO] ===== TODAS AS FUNÇÕES ATIVADAS COM SUCESSO! =====');
+                    addLog('[INFO] Headshot lock: 100%');
+                    addLog('[INFO] Tracking: PERFEITO');
+                    addLog('[INFO] Precisão: ABSOLUTA');
+                    addLog('[INFO] Mira: GRUDADA NA CABEÇA');
+                    addLog('[INFO] Sem recuo, sem spread, sem falhas');
+                    
+                    // Atualiza status de conexão
+                    updateConnectionStatus(true);
+                    
+                    // Atualiza força no display
+                    document.getElementById('aimForce').textContent = 'INFINITY (MAX)';
+                    document.getElementById('precisionStatus').textContent = 'ABSOLUTA';
+                    document.getElementById('trackStatus').textContent = 'HEADSHOT LOCK TOTAL';
+                    document.getElementById('aimStatus').textContent = '🔴 RASTREANDO CABEÇA';
+                }, ALL_FUNCTIONS.length * 50 + 300);
+            }
+
+            // ===== GERAR CÓDIGOS SIMULADOS - MAIS AGRESSIVOS =====
+            function generateCodeLine() {
+                const types = ['MOV', 'JMP', 'CALL', 'PUSH', 'POP', 'XOR', 'AND', 'OR', 'ADD', 'SUB', 'MUL', 'DIV', 'CMP', 'JE', 'JNE', 'JG', 'JL', 'LOOP', 'INC', 'DEC', 'NOP', 'RET', 'INT', 'SYS', 'LD', 'ST', 'SYSENTER', 'SYSEXIT', 'RDTSC', 'CPUID', 'IN', 'OUT', 'AIMBOT', 'SILENT', 'MAGIC', 'HEADSHOT', 'NORECOIL', 'NOSPREAD', 'AUTOFIRE', 'TRIGGER', 'LOCK', 'PREDICT', 'BONE', 'SNAP', 'SMOOTH', 'RAGE', 'LEGIT', 'PRECISION', 'MAGNET', 'TRACK'];
+                const registers = ['EAX', 'EBX', 'ECX', 'EDX', 'ESI', 'EDI', 'EBP', 'ESP', 'R0', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11', 'R12', 'R13', 'R14', 'R15', 'HEAD', 'CHEST', 'NECK', 'SPINE', 'HITBOX'];
+                const type = types[Math.floor(Math.random() * types.length)];
+                const reg1 = registers[Math.floor(Math.random() * registers.length)];
+                const reg2 = registers[Math.floor(Math.random() * registers.length)];
+                return `${type} ${reg1}, ${reg2}`;
+            }
+
+            function generateHexDump() {
+                const bytes = [];
+                for (let i = 0; i < 16; i++) {
+                    bytes.push(Math.floor(Math.random() * 0xFF).toString(16).toUpperCase().padStart(2, '0'));
+                }
+                return bytes.join(' ');
+            }
+
+            function generateBypassLines(count) {
+                const lines = [];
+                const templates = [
+                    () => `[${Date.now().toString(16).slice(-6)}] INJECT > ${generateCodeLine()}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] MEM > 0x${Math.floor(Math.random() * 0xFFFFFFFF).toString(16).toUpperCase().padStart(8, '0')} = ${generateHexDump()}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] JMP > ${generateCodeLine()}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] CALL > ${generateCodeLine()}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] PUSH > ${generateCodeLine()}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] POP > ${generateCodeLine()}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] XOR > ${generateCodeLine()}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] AND > ${generateCodeLine()}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] OR > ${generateCodeLine()}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] ADD > ${generateCodeLine()}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] SUB > ${generateCodeLine()}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] MUL > ${generateCodeLine()}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] DIV > ${generateCodeLine()}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] HEX > ${generateHexDump()}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] OFFSET > 0x${Math.floor(Math.random() * 0xFFFFFFFF).toString(16).toUpperCase().padStart(8, '0')}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] BYPASS > ${generateCodeLine()}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] PATCH > ${generateHexDump()}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] HOOK > ${generateCodeLine()}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] LOAD > ${generateCodeLine()}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] UNLOAD > ${generateCodeLine()}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] MAP > ${generateHexDump()}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] ALLOC > 0x${Math.floor(Math.random() * 0xFFFFFFFF).toString(16).toUpperCase().padStart(8, '0')}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] VENENO > INJETADO ${Math.floor(Math.random() * 100000000) + 100000000}x`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] HEADSHOT > LOCK ${Math.floor(Math.random() * 100000000) + 100000000}%`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] FORÇA > ${Math.floor(Math.random() * 100000000) + 100000000}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] AIMBOT > ATIVADO ${Math.floor(Math.random() * 100000000) + 100000000}%`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] SILENT > ATIVADO ${Math.floor(Math.random() * 100000000) + 100000000}%`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] MAGIC > ATIVADO ${Math.floor(Math.random() * 100000000) + 100000000}%`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] NORECOIL > ATIVADO ${Math.floor(Math.random() * 100000000) + 100000000}%`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] NOSPREAD > ATIVADO ${Math.floor(Math.random() * 100000000) + 100000000}%`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] AUTOFIRE > ATIVADO ${Math.floor(Math.random() * 100000000) + 100000000}%`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] TRIGGER > ATIVADO ${Math.floor(Math.random() * 100000000) + 100000000}%`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] LOCK > ATIVADO ${Math.floor(Math.random() * 100000000) + 100000000}%`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] PREDICT > ATIVADO ${Math.floor(Math.random() * 100000000) + 100000000}%`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] BONE > HEAD ${Math.floor(Math.random() * 100000000) + 100000000}%`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] FOV > ${Math.floor(Math.random() * 360) + 180}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] SMOOTH > ${Math.floor(Math.random() * 100) + 1}`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] TARGET > SWITCH ${Math.floor(Math.random() * 100) + 1}ms`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] AIM ASSIST > ATIVADO ${Math.floor(Math.random() * 100000000) + 100000000}%`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] MAGNET > ATIVADO ${Math.floor(Math.random() * 100000000) + 100000000}%`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] HITBOX > EXPANDIDO ${Math.floor(Math.random() * 100000000) + 100000000}%`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] SNAP > ATIVADO ${Math.floor(Math.random() * 100000000) + 100000000}%`,
+                    () => `[${Math.random().toString(16).substring(2, 8)}] RAGE > ATIVADO ${Math.floor(Math.random() * 100000000) + 100000000}%`,
+                ];
+                for (let i = 0; i < count; i++) {
+                    const template = templates[Math.floor(Math.random() * templates.length)];
+                    lines.push(template());
+                }
+                return lines;
+            }
+
+            function executeBypassFloat(target) {
+                if (bypassActive) return;
+                bypassActive = true;
+
+                const floatEl = document.getElementById('bypassFloat');
+                const terminal = document.getElementById('bypassFloatTerminal');
+                const progressFill = document.getElementById('bypassFloatProgress');
+
+                terminal.innerHTML = '';
+                progressFill.style.width = '0%';
+                floatEl.classList.add('active');
+
+                const totalLines = 40 + Math.floor(Math.random() * 20);
+                let currentLine = 0;
+                let progress = 0;
+
+                const initialLine = document.createElement('div');
+                initialLine.className = 'line highlight';
+                initialLine.textContent = '[SYS] Iniciando bypass avançado... 🔓';
+                terminal.appendChild(initialLine);
+
+                const interval = setInterval(() => {
+                    if (currentLine >= totalLines) {
+                        clearInterval(interval);
+                        const finalLine = document.createElement('div');
+                        finalLine.className = 'line highlight';
+                        finalLine.textContent = '[OK] Bypass concluído! ✅';
+                        terminal.appendChild(finalLine);
+                        progressFill.style.width = '100%';
+                        setTimeout(() => {
+                            floatEl.classList.remove('active');
+                            bypassActive = false;
+                            resetSyringe();
+                            if (target === 'shopee') {
+                                document.getElementById('shopeeBypass').classList.add('active');
+                                document.getElementById('mainContainer').style.display = 'none';
+                                localStorage.setItem('kingff_view', 'shopee');
+                                startFlashTimer();
+                            } else {
+                                document.getElementById('shopeeBypass').classList.remove('active');
+                                document.getElementById('mainContainer').style.display = 'flex';
+                                localStorage.setItem('kingff_view', 'main');
+                            }
+                        }, 400);
+                        return;
+                    }
+
+                    const lines = generateBypassLines(3 + Math.floor(Math.random() * 4));
+                    lines.forEach(lineText => {
+                        const div = document.createElement('div');
+                        div.className = 'line';
+                        div.textContent = lineText;
+                        terminal.appendChild(div);
+                    });
+
+                    progress = ((currentLine + 1) / totalLines) * 100;
+                    progressFill.style.width = Math.min(progress, 100) + '%';
+                    terminal.scrollTop = terminal.scrollHeight;
+                    currentLine++;
+                }, 15 + Math.random() * 10);
+            }
+
+            function resetSyringe() {
+                const container = document.getElementById('seringaContainer');
+                const liquid = document.getElementById('seringaLiquid');
+                const plunger = document.getElementById('seringaPlunger');
+                if (container && liquid && plunger) {
+                    container.className = 'seringa-container idle';
+                    liquid.style.height = '65%';
+                    plunger.style.top = '31px';
+                    liquid.style.transition = 'height 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                    plunger.style.transition = 'top 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                }
+            }
+
+            // ============================================================
+            // FLASH TIMER
+            // ============================================================
+            let flashTimerInterval = null;
+
+            function startFlashTimer() {
+                if (flashTimerInterval) {
+                    clearInterval(flashTimerInterval);
+                    flashTimerInterval = null;
+                }
+                let hours = 12, minutes = 34, seconds = 56;
+                updateTimerDisplay(hours, minutes, seconds);
+                flashTimerInterval = setInterval(() => {
+                    seconds--;
+                    if (seconds < 0) { seconds = 59; minutes--; }
+                    if (minutes < 0) { minutes = 59; hours--; }
+                    if (hours < 0) { hours = 23; minutes = 59; seconds = 59; }
+                    updateTimerDisplay(hours, minutes, seconds);
+                }, 1000);
+            }
+
+            function updateTimerDisplay(h, m, s) {
+                document.getElementById('hours').textContent = String(h).padStart(2, '0');
+                document.getElementById('minutes').textContent = String(m).padStart(2, '0');
+                document.getElementById('seconds').textContent = String(s).padStart(2, '0');
+            }
+
+            // ============================================================
+            // SHOPEE FUNCTIONS
+            // ============================================================
+            let cart = [];
+            let cartCount = 0;
+
+            let profileData = {
+                name: localStorage.getItem('shopee_profile_name') || 'João Silva',
+                email: localStorage.getItem('shopee_profile_email') || 'joao.silva@email.com'
+            };
+
+            function updateProfileUI() {
+                document.getElementById('profileName').textContent = profileData.name;
+                document.getElementById('profileEmail').textContent = profileData.email;
+            }
+
+            function editProfileField(field) {
+                const current = field === 'name' ? profileData.name : profileData.email;
+                const newValue = prompt(`Editar ${field === 'name' ? 'nome' : 'e-mail'}:`, current);
+                if (newValue !== null && newValue.trim() !== '') {
+                    if (field === 'name') {
+                        profileData.name = newValue.trim();
+                        localStorage.setItem('shopee_profile_name', profileData.name);
+                    } else {
+                        profileData.email = newValue.trim();
+                        localStorage.setItem('shopee_profile_email', profileData.email);
+                    }
+                    updateProfileUI();
+                }
+            }
+
+            function updateCartBadge() {
+                document.getElementById('cartBadge').textContent = cartCount;
+                document.getElementById('navCartBadge').textContent = cartCount;
+            }
+
+            function addToCart(product) {
+                const existing = cart.find(item => item.id === product.id);
+                if (existing) {
+                    existing.qty++;
+                } else {
+                    cart.push({ ...product, qty: 1 });
+                }
+                cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
+                updateCartBadge();
+                renderCart();
+            }
+
+            function removeFromCart(id) {
+                cart = cart.filter(item => item.id !== id);
+                cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
+                updateCartBadge();
+                renderCart();
+            }
+
+            function changeQty(id, delta) {
+                const item = cart.find(i => i.id === id);
+                if (!item) return;
+                item.qty += delta;
+                if (item.qty <= 0) {
+                    removeFromCart(id);
+                    return;
+                }
+                cartCount = cart.reduce((sum, i) => sum + i.qty, 0);
+                updateCartBadge();
+                renderCart();
+            }
+
+            function getTotal() {
+                return cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            }
+
+            function renderCart() {
+                const container = document.getElementById('carrinhoContent');
+                if (!container) return;
+                if (cart.length === 0) {
+                    container.innerHTML = '<div style="text-align:center;padding:40px 0;color:#999;"><i class="fas fa-shopping-cart" style="font-size:48px;display:block;margin-bottom:16px;"></i>Seu carrinho está vazio</div>';
+                    return;
+                }
+                let html = '';
+                cart.forEach(item => {
+                    html += `
+                        <div class="cart-item">
+                            <img src="${item.img}" alt="${item.name}">
+                            <div class="info">
+                                <div class="name">${item.name}</div>
+                                <div class="price">R$ ${item.price.toFixed(2)}</div>
+                                <div class="qty-control">
+                                    <button onclick="changeQty('${item.id}', -1)">-</button>
+                                    <span>${item.qty}</span>
+                                    <button onclick="changeQty('${item.id}', 1)">+</button>
+                                    <button onclick="removeFromCart('${item.id}')" style="margin-left:12px;color:#ee4d2d;background:none;border:none;cursor:pointer;"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `
+                    <div class="cart-total">
+                        <span class="total-label">Total</span>
+                        <span class="total-value">R$ ${getTotal().toFixed(2)}</span>
+                    </div>
+                    <button class="btn-checkout" onclick="openCheckout()">Finalizar Compra</button>
+                `;
+                container.innerHTML = html;
+            }
+
+            function openCheckout() {
+                if (cart.length === 0) { alert('Seu carrinho está vazio!'); return; }
+                const container = document.getElementById('checkoutContent');
+                let itemsHtml = '';
+                cart.forEach(item => {
+                    itemsHtml += `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f0f0f0;font-size:14px;"><span>${item.name} x${item.qty}</span><span>R$ ${(item.price * item.qty).toFixed(2)}</span></div>`;
+                });
+                container.innerHTML = `
+                    <div class="address">
+                        <div class="label">Endereço de entrega</div>
+                        <div class="value">Rua Exemplo, 123 - São Paulo, SP</div>
+                    </div>
+                    <div class="payment">
+                        <div style="font-weight:600;margin-bottom:8px;">Forma de pagamento</div>
+                        <div class="method"><input type="radio" name="payment" checked><span class="label">Cartão de Crédito</span></div>
+                        <div class="method"><input type="radio" name="payment"><span class="label">Boleto Bancário</span></div>
+                        <div class="method"><input type="radio" name="payment"><span class="label">Pix</span></div>
+                    </div>
+                    <div style="margin-top:16px;background:#fff;padding:16px;border-radius:8px;border:1px solid #f0f0f0;">
+                        <div style="font-weight:600;margin-bottom:8px;">Resumo do pedido</div>
+                        ${itemsHtml}
+                        <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:700;color:#ee4d2d;padding-top:12px;border-top:2px solid #f0f0f0;margin-top:8px;">
+                            <span>Total</span>
+                            <span>R$ ${getTotal().toFixed(2)}</span>
+                        </div>
+                    </div>
+                    <button class="btn-checkout" onclick="alert('Compra finalizada com sucesso! Obrigado!'); closePage('checkoutPage'); cart=[]; cartCount=0; updateCartBadge(); renderCart();">Confirmar Pagamento</button>
+                `;
+                openPage('checkoutPage');
+            }
+
+            function openPage(pageId) {
+                document.querySelectorAll('.shopee-page').forEach(p => p.classList.remove('active'));
+                document.getElementById(pageId).classList.add('active');
+            }
+
+            function closePage(pageId) {
+                document.getElementById(pageId).classList.remove('active');
+                const anyOpen = document.querySelector('.shopee-page.active');
+                if (!anyOpen) {
+                    document.querySelector('.shopee-bypass').style.display = 'block';
+                    document.querySelectorAll('.bottom-nav .item').forEach(b => b.classList.remove('active'));
+                    document.querySelector('[data-page="home"]').classList.add('active');
+                }
+            }
+
+            function showProductDetail(product) {
+                const container = document.getElementById('productDetailContent');
+                container.innerHTML = `
+                    <div class="product-detail">
+                        <img src="${product.img}" alt="${product.name}">
+                        <div class="detail-info">
+                            <div class="name">${product.name}</div>
+                            <div class="price">R$ ${product.price.toFixed(2)}</div>
+                            <div class="desc">${product.desc || 'Produto de alta qualidade com ótimo custo-benefício.'}</div>
+                        </div>
+                        <div class="detail-actions">
+                            <button class="add-cart" onclick="addToCartFromDetail('${product.id}')"><i class="fas fa-cart-plus"></i> Adicionar ao Carrinho</button>
+                            <button class="buy-now" onclick="buyNow('${product.id}')">Comprar Agora</button>
+                        </div>
+                    </div>
+                `;
+                openPage('productDetailPage');
+            }
+
+            function addToCartFromDetail(id) {
+                const product = products.find(p => p.id === id);
+                if (product) {
+                    addToCart(product);
+                    alert('Produto adicionado ao carrinho!');
+                }
+            }
+
+            function buyNow(id) {
+                const product = products.find(p => p.id === id);
+                if (product) {
+                    cart = [];
+                    addToCart(product);
+                    openCheckout();
+                }
+            }
+
+            // ============================================================
+            // PRODUCTS DATA
+            // ============================================================
+            const products = [
+                { id: 'p1', name: 'Smartphone Galaxy S24 5G 256GB 8GB RAM', price: 4999, oldPrice: 6599, sold: '12,5 mil', rating: 4.8, location: 'São Paulo - SP', img: 'https://i.ibb.co/XxcMx2GV/download.webp', desc: 'Smartphone de última geração com câmera de 200MP e tela AMOLED 120Hz.' },
+                { id: 'p2', name: 'Camiseta Masculina Premium Algodão Pima', price: 29.90, oldPrice: 59.90, sold: '2,3 mil', rating: 4.5, location: 'Rio de Janeiro - RJ', img: 'https://i.ibb.co/RGGP2wby/download-1.webp', desc: 'Camiseta 100% algodão Pima, super macia e durável.' },
+                { id: 'p3', name: 'Fone Bluetooth JBL Tune 510BT Preto', price: 249, oldPrice: 399, sold: '8,1 mil', rating: 4.7, location: 'Minas Gerais - MG', img: 'https://i.ibb.co/9k5sy1FW/download-2.webp', desc: 'Fone Bluetooth com cancelamento de ruído e bateria de 40h.' },
+                { id: 'p4', name: 'Smartwatch Pro Max 2024 1.83" AMOLED', price: 19.90, oldPrice: 49.90, sold: '5,4 mil', rating: 4.3, location: 'Curitiba - PR', img: 'https://i.ibb.co/XfLr845m/shopping.webp', desc: 'Smartwatch com tela AMOLED, monitor cardíaco e GPS.' },
+                { id: 'p5', name: 'Mochila Notebook 15" Impermeável', price: 79.90, oldPrice: 149.90, sold: '3,7 mil', rating: 4.6, location: 'Porto Alegre - RS', img: 'https://i.ibb.co/2YpNWZPt/shopping-1.webp', desc: 'Mochila com compartimento acolchoado para notebook 15".' },
+                { id: 'p6', name: 'Kit 6 Panelas Antiaderentes Cerâmica', price: 39.90, oldPrice: 79.90, sold: '9,2 mil', rating: 4.9, location: 'Florianópolis - SC', img: 'https://i.ibb.co/xtRPjh3P/shopping-2.webp', desc: 'Kit com 6 panelas de cerâmica antiaderente e ecológica.' },
+                { id: 'p7', name: 'Óculos de Sol Polarizado Masculino', price: 49.90, oldPrice: 99.90, sold: '1,8 mil', rating: 4.2, location: 'Belo Horizonte - MG', img: 'https://i.ibb.co/9jqxpb0/download-3.webp', desc: 'Óculos com lentes polarizadas e proteção UV400.' },
+                { id: 'p8', name: 'Power Bank 20000mAh Fast Charge 22.5W', price: 129, oldPrice: 199, sold: '6,3 mil', rating: 4.4, location: 'Salvador - BA', img: 'https://i.ibb.co/x8g1v3Qt/download-4.webp', desc: 'Power bank de 20000mAh com carregamento rápido USB-C.' },
+                { id: 'p9', name: 'Tênis Esportivo Corrida Leve Ultra', price: 159, oldPrice: 249, sold: '4,1 mil', rating: 4.3, location: 'Recife - PE', img: 'https://i.ibb.co/70htc33/shopping-3.webp', desc: 'Tênis leve e respirável para corrida e caminhada.' },
+                { id: 'p10', name: 'Capa Celular Anti-Quedas Militar', price: 19.90, oldPrice: 39.90, sold: '15,6 mil', rating: 4.1, location: 'Fortaleza - CE', img: 'https://i.ibb.co/Cs1kBZV5/download-5.webp', desc: 'Capa com proteção militar contra quedas e impactos.' },
+                { id: 'p11', name: 'Fritadeira Elétrica sem Óleo 3,5L', price: 299, oldPrice: 499, sold: '7,8 mil', rating: 4.7, location: 'Brasília - DF', img: 'https://i.ibb.co/S41tkFH5/download-6.webp', desc: 'Fritadeira elétrica com capacidade de 3,5L e timer digital.' },
+                { id: 'p12', name: 'Relógio Analógico Masculino Couro', price: 79, oldPrice: 159, sold: '2,9 mil', rating: 4.3, location: 'Manaus - AM', img: 'https://i.ibb.co/c78ckYJ/download-7.webp', desc: 'Relógio com pulseira de couro e movimento automático.' }
+            ];
+
+            function initShopeeProducts() {
+                const grid = document.getElementById('shopeeProductGrid');
+                if (!grid) return;
+                grid.innerHTML = '';
+                products.forEach(p => {
+                    const div = document.createElement('div');
+                    div.className = 'product-card';
+                    const currentStr = p.price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    const oldStr = p.oldPrice ? p.oldPrice.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : null;
+                    const discount = p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+                    div.innerHTML = `
+                        <img src="${p.img}" alt="${p.name}" loading="lazy">
+                        <div class="info">
+                            <div class="name">${p.name}</div>
+                            <div class="price-row">
+                                <span class="current">R$ ${currentStr}</span>
+                                ${oldStr ? `<span class="old">R$ ${oldStr}</span>` : ''}
+                                ${discount > 0 ? `<span class="discount-tag">-${discount}%</span>` : ''}
+                            </div>
+                            <div class="meta">
+                                <span class="rating"><i class="fas fa-star"></i> ${p.rating} <span>(${p.sold})</span></span>
+                            </div>
+                            <div class="location"><i class="fas fa-map-marker-alt" style="font-size:10px;"></i> ${p.location}</div>
+                            <span class="free-ship">Frete Grátis</span>
+                        </div>
+                    `;
+                    div.addEventListener('click', () => showProductDetail(p));
+                    grid.appendChild(div);
+                });
+
+                document.querySelectorAll('#flashGrid .flash-item').forEach(el => {
+                    el.addEventListener('click', function() {
+                        const idx = this.dataset.id;
+                        const flashProducts = [
+                            { id: 'f1', name: 'Camiseta Premium', price: 29.90, img: 'https://i.ibb.co/RGGP2wby/download-1.webp', desc: 'Camiseta 100% algodão Pima.' },
+                            { id: 'f2', name: 'Smartwatch Pro', price: 19.90, img: 'https://i.ibb.co/XfLr845m/shopping.webp', desc: 'Smartwatch com tela AMOLED.' },
+                            { id: 'f3', name: 'Kit Panelas', price: 39.90, img: 'https://i.ibb.co/xtRPjh3P/shopping-2.webp', desc: 'Kit 6 panelas antiaderentes.' },
+                            { id: 'f4', name: 'Tênis Corrida', price: 9.90, img: 'https://i.ibb.co/70htc33/shopping-3.webp', desc: 'Tênis leve e confortável.' }
+                        ];
+                        const p = flashProducts.find(f => f.id === idx) || flashProducts[0];
+                        showProductDetail({ ...p, oldPrice: p.price * 2, sold: '1,2 mil', rating: 4.5, location: 'Oferta Flash' });
+                    });
+                });
+
+                document.querySelectorAll('#ofertasGrid .flash-item').forEach(el => {
+                    el.addEventListener('click', function() {
+                        const idx = this.dataset.id;
+                        const flashProducts = [
+                            { id: 'flash1', name: 'Camiseta Premium', price: 29.90, img: 'https://i.ibb.co/RGGP2wby/download-1.webp', desc: 'Camiseta 100% algodão Pima.' },
+                            { id: 'flash2', name: 'Smartwatch Pro', price: 19.90, img: 'https://i.ibb.co/XfLr845m/shopping.webp', desc: 'Smartwatch com tela AMOLED.' },
+                            { id: 'flash3', name: 'Kit Panelas', price: 39.90, img: 'https://i.ibb.co/xtRPjh3P/shopping-2.webp', desc: 'Kit 6 panelas antiaderentes.' },
+                            { id: 'flash4', name: 'Tênis Corrida', price: 9.90, img: 'https://i.ibb.co/70htc33/shopping-3.webp', desc: 'Tênis leve e confortável.' },
+                            { id: 'flash5', name: 'Óculos Polarizado', price: 49.90, img: 'https://i.ibb.co/9jqxpb0/download-3.webp', desc: 'Óculos com proteção UV400.' },
+                            { id: 'flash6', name: 'Power Bank 20000mAh', price: 129, img: 'https://i.ibb.co/x8g1v3Qt/download-4.webp', desc: 'Carregamento rápido USB-C.' }
+                        ];
+                        const p = flashProducts.find(f => f.id === idx) || flashProducts[0];
+                        showProductDetail({ ...p, oldPrice: p.price * 1.5, sold: '1,2 mil', rating: 4.5, location: 'Oferta Flash' });
+                    });
+                });
+            }
+
+            // ============================================================
+            // NAVIGATION - BOTTOM NAV
+            // ============================================================
+            document.querySelectorAll('.bottom-nav .item').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.bottom-nav .item').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    const page = this.dataset.page;
+                    if (page === 'home') {
+                        document.querySelectorAll('.shopee-page').forEach(p => p.classList.remove('active'));
+                        document.querySelector('.shopee-bypass').style.display = 'block';
+                    } else if (page === 'ofertas') {
+                        document.querySelector('.shopee-bypass').style.display = 'none';
+                        openPage('ofertasPage');
+                    } else if (page === 'carrinho') {
+                        document.querySelector('.shopee-bypass').style.display = 'none';
+                        renderCart();
+                        openPage('carrinhoPage');
+                    } else if (page === 'notificacoes') {
+                        document.querySelector('.shopee-bypass').style.display = 'none';
+                        openPage('notificacoesPage');
+                    } else if (page === 'perfil') {
+                        document.querySelector('.shopee-bypass').style.display = 'none';
+                        openPage('perfilPage');
+                        updateProfileUI();
+                    }
+                });
+            });
+
+            document.getElementById('verOfertas').addEventListener('click', function() {
+                document.querySelectorAll('.bottom-nav .item').forEach(b => b.classList.remove('active'));
+                document.querySelector('[data-page="ofertas"]').classList.add('active');
+                document.querySelector('.shopee-bypass').style.display = 'none';
+                openPage('ofertasPage');
+            });
+
+            document.getElementById('verMais').addEventListener('click', function(e) {
+                e.preventDefault();
+                alert('Mais produtos em breve!');
+            });
+
+            document.getElementById('cartIcon').addEventListener('click', function() {
+                document.querySelectorAll('.bottom-nav .item').forEach(b => b.classList.remove('active'));
+                document.querySelector('[data-page="carrinho"]').classList.add('active');
+                document.querySelector('.shopee-bypass').style.display = 'none';
+                renderCart();
+                openPage('carrinhoPage');
+            });
+
+            document.getElementById('editNameBtn').addEventListener('click', function(e) {
+                e.stopPropagation();
+                editProfileField('name');
+            });
+            document.getElementById('editEmailBtn').addEventListener('click', function(e) {
+                e.stopPropagation();
+                editProfileField('email');
+            });
+
+            // ============================================================
+            // DASHBOARD NAVIGATION
+            // ============================================================
+            const navTabs = document.querySelectorAll('.nav-tab');
+            const sections = document.querySelectorAll('.section');
+            navTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const sectionName = this.getAttribute('data-section');
+                    navTabs.forEach(t => t.classList.remove('active'));
+                    sections.forEach(s => s.classList.remove('active'));
+                    this.classList.add('active');
+                    const target = document.getElementById(sectionName + '-section');
+                    if (target) target.classList.add('active');
+                });
+            });
+
+            // ===== HERTZ SLIDER =====
+            const hertzSlider = document.getElementById('hertz-slider');
+            const hertzValue = document.getElementById('hertz-value');
+            if (hertzSlider && hertzValue) {
+                hertzSlider.addEventListener('input', function() {
+                    const val = parseInt(this.value);
+                    let rounded;
+                    if (val < 75) rounded = 60;
+                    else if (val < 105) rounded = 90;
+                    else if (val < 132) rounded = 120;
+                    else rounded = 144;
+                    this.value = rounded;
+                    hertzValue.textContent = rounded + ' Hz';
+                });
+            }
+
+            // ===== PRO TOGGLE =====
+            const proToggle = document.getElementById('pro-toggle');
+            const proStatus = document.getElementById('pro-status');
+            if (proToggle && proStatus) {
+                proToggle.addEventListener('change', function() {
+                    if (this.checked) {
+                        proStatus.classList.add('active');
+                        proStatus.querySelector('.status-text').textContent = 'Ativado';
+                        document.getElementById('recoil-toggle').checked = true;
+                        document.getElementById('focus-toggle').checked = true;
+                        document.getElementById('precision-toggle').checked = true;
+                        document.getElementById('stick-toggle').checked = true;
+                        document.getElementById('lock-toggle').checked = true;
+                        document.getElementById('seek-toggle').checked = true;
+                        document.getElementById('totallock-toggle').checked = true;
+                        document.getElementById('preaim-toggle').checked = true;
+                        document.getElementById('screen-toggle').checked = true;
+                        document.getElementById('lag-toggle').checked = true;
+                        document.getElementById('delay-toggle').checked = true;
+                    } else {
+                        proStatus.classList.remove('active');
+                        proStatus.querySelector('.status-text').textContent = 'Desativado';
+                    }
+                });
+            }
+
+            // ===== DRAG SELECTOR =====
+            const dragOptions = document.querySelectorAll('.drag-option');
+            const dragRadios = document.querySelectorAll('input[name="drag-level"]');
+            const savedDrag = localStorage.getItem('kingff_drag_level');
+            if (savedDrag) {
+                const radioToCheck = document.querySelector(`input[name="drag-level"][value="${savedDrag}"]`);
+                if (radioToCheck) radioToCheck.checked = true;
+            }
+            dragOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    const radio = this.querySelector('input[type="radio"]');
+                    if (radio) { radio.checked = true; localStorage.setItem('kingff_drag_level', radio.value); }
+                });
+            });
+            dragRadios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    if (this.checked) localStorage.setItem('kingff_drag_level', this.value);
+                });
+            });
+
+            // ===== INJECTION =====
+            const connDot = document.getElementById('connDot');
+            const connText = document.getElementById('connText');
+            const aimStatus = document.getElementById('aimStatus');
+            const aimForce = document.getElementById('aimForce');
+            const precisionStatus = document.getElementById('precisionStatus');
+            const trackStatus = document.getElementById('trackStatus');
+            const logContainer = document.getElementById('injection-log');
+            const statusEl = document.getElementById('injection-status');
+            let injectionRunning = false;
+            let connectionActive = false;
+
+            function getActiveFeatures() {
+                return {
+                    aimbot: document.getElementById('recoil-toggle').checked,
+                    precision: document.getElementById('focus-toggle').checked,
+                    focusHead: document.getElementById('precision-toggle').checked,
+                    stick: document.getElementById('stick-toggle').checked,
+                    lock: document.getElementById('lock-toggle').checked,
+                    seek: document.getElementById('seek-toggle').checked,
+                    totalLock: document.getElementById('totallock-toggle').checked,
+                    preAim: document.getElementById('preaim-toggle').checked,
+                    screenStab: document.getElementById('screen-toggle').checked,
+                    removeLag: document.getElementById('lag-toggle').checked,
+                    removeDelay: document.getElementById('delay-toggle').checked,
+                    hertz: parseInt(document.getElementById('hertz-slider').value) || 144,
+                    drag: document.querySelector('input[name="drag-level"]:checked')?.value || 'medium',
+                    pro: document.getElementById('pro-toggle').checked
+                };
+            }
+
+            function addLog(msg) {
+                if (!logContainer) return;
+                const ts = new Date().toLocaleTimeString('pt-BR');
+                logContainer.value += `[${ts}] ${msg}\n`;
+                logContainer.scrollTop = logContainer.scrollHeight;
+            }
+
+            function updateConnectionStatus(active) {
+                if (active) {
+                    connDot.className = 'dot active';
+                    connText.textContent = '✅ CONECTADO - VENENO INJETADO - SÓ CABEÇA';
+                    aimStatus.textContent = '🔴 RASTREANDO (CABEÇA LOCK)';
+                    aimForce.textContent = 'INFINITY (MAX)';
+                    precisionStatus.textContent = 'ABSOLUTA';
+                    trackStatus.textContent = 'GRUDADO/CRAVADO (LOCK TOTAL)';
+                    connectionActive = true;
+                } else {
+                    connDot.className = 'dot';
+                    connText.textContent = '⏳ Aguardando conexão com o jogo...';
+                    aimStatus.textContent = 'Pronta';
+                    aimForce.textContent = 'MAX';
+                    precisionStatus.textContent = 'Extrema';
+                    trackStatus.textContent = 'Ativo';
+                    connectionActive = false;
+                }
+            }
+
+            function animarSeringa(callback) {
+                const container = document.getElementById('seringaContainer');
+                const liquid = document.getElementById('seringaLiquid');
+                const plunger = document.getElementById('seringaPlunger');
+                return new Promise((resolve) => {
+                    container.className = 'seringa-container pressing';
+                    liquid.style.height = '35%';
+                    plunger.style.top = '50px';
+                    setTimeout(() => {
+                        container.className = 'seringa-container idle';
+                        liquid.style.height = '45%';
+                        plunger.style.top = '38px';
+                        setTimeout(() => {
+                            container.className = 'seringa-container pressing';
+                            liquid.style.height = '18%';
+                            plunger.style.top = '58px';
+                            setTimeout(() => {
+                                container.className = 'seringa-container idle';
+                                liquid.style.height = '28%';
+                                plunger.style.top = '44px';
+                                setTimeout(() => {
+                                    container.className = 'seringa-container pressed';
+                                    liquid.style.height = '5%';
+                                    plunger.style.top = '65px';
+                                    setTimeout(() => {
+                                        container.className = 'seringa-container done';
+                                        liquid.style.height = '0%';
+                                        plunger.style.top = '65px';
+                                        if (callback) callback();
+                                        resolve();
+                                    }, 600);
+                                }, 400);
+                            }, 400);
+                        }, 400);
+                    }, 600);
+                });
+            }
+
+            function detectDevice() {
+                const ua = navigator.userAgent || navigator.vendor || window.opera;
+                return { isAndroid: /android/i.test(ua), isIOS: /iPad|iPhone|iPod/.test(ua) && !window.MSStream };
+            }
+
+            function launchGame(type) {
+                const device = detectDevice();
+                function addLaunchLog(msg) {
+                    if (!logContainer) return;
+                    const ts = new Date().toLocaleTimeString('pt-BR');
+                    logContainer.value += `[${ts}] ${msg}\n`;
+                    logContainer.scrollTop = logContainer.scrollHeight;
+                }
+                if (device.isAndroid) {
+                    let intentURL = type === 'ff' ? 'intent://launch/#Intent;scheme=freefire;package=com.dts.freefireth;end' : 'intent://launch/#Intent;scheme=freefiremax;package=com.dts.freefiremax;end';
+                    addLaunchLog('[INFO] Abrindo FreeFire via Intent (Android)...');
+                    window.location.href = intentURL;
+                } else if (device.isIOS) {
+                    let appUrl = type === 'ff' ? 'freefire://' : 'freefiremax://';
+                    addLaunchLog('[INFO] Tentando abrir via URL Scheme (iOS)...');
+                    window.location.href = appUrl;
+                    setTimeout(() => {
+                        if (type === 'ff') window.location.href = 'itms-apps://apps.apple.com/app/garena-free-fire/id1300146617';
+                        else window.location.href = 'itms-apps://apps.apple.com/app/garena-free-fire-max/id1581518576';
+                    }, 2500);
+                } else {
+                    addLaunchLog('[ERRO] Dispositivo não suportado.');
+                    alert('Dispositivo não suportado para abertura automática do jogo.');
+                }
+            }
+
+            function simulateInjection(label, gameType) {
+                if (injectionRunning) { addLog('[AVISO] Injeção já está em andamento!'); return; }
+                const features = getActiveFeatures();
+                const activeCount = Object.values(features).filter(v => v === true).length + (features.hertz > 60 ? 1 : 0);
+                if (activeCount === 0 && !features.pro) {
+                    addLog('[AVISO] Nenhuma função ativada.');
+                    alert('Ative pelo menos uma função antes de injetar!');
+                    return;
+                }
+                injectionRunning = true;
+                if (statusEl) {
+                    statusEl.classList.add('active');
+                    statusEl.querySelector('.status-text').textContent = 'INJETANDO VENENO...';
+                }
+                addLog('[SISTEMA] ===== INICIANDO INJEÇÃO DE VENENO =====');
+                addLog('[INFO] Target: ' + label);
+                addLog('[INFO] Aplicando veneno HEADSHOT ONLY (FORÇA 100.000.000x)...');
+                
+                // Animação da seringa
+                animarSeringa(() => {
+                    addLog('[INFO] Veneno aplicado com sucesso!');
+                    addLog('[INFO] Efeito: HEADSHOT ONLY - SÓ CABEÇA - FORÇA INFINITA');
+                    addLog('[SUCESSO] ===== VENENO INJETADO COM SUCESSO! =====');
+                    
+                    // Ativa todas as funções com força máxima
+                    activateAllFunctions(label);
+                    
+                    if (statusEl) statusEl.querySelector('.status-text').textContent = 'VENENO INJETADO!';
+                    updateConnectionStatus(true);
+                    
+                    setTimeout(() => {
+                        addLog('[INFO] Abrindo ' + label + ' automaticamente...');
+                        launchGame(gameType);
+                        injectionRunning = false;
+                        resetSyringe();
+                    }, 800);
+                });
+
+                setTimeout(() => addLog('[INFO] Preparando seringa...'), 300);
+                setTimeout(() => addLog('[INFO] Injetando veneno... (1/3)'), 700);
+                setTimeout(() => addLog('[INFO] Injetando veneno... (2/3)'), 1300);
+                setTimeout(() => addLog('[INFO] Injetando veneno... (3/3)'), 1900);
+            }
+
+            document.getElementById('inject-ff-btn').addEventListener('click', function() { simulateInjection('Free Fire', 'ff'); });
+            document.getElementById('inject-ffmax-btn').addEventListener('click', function() { simulateInjection('Free Fire MAX', 'ffmax'); });
+
+            setInterval(function() {
+                if (connectionActive) {
+                    const features = getActiveFeatures();
+                    let forceLevel = 'HEADSHOT ONLY';
+                    if (features.aimbot) forceLevel = 'INFINITA (99999%)';
+                    if (features.pro) forceLevel = 'PRO (999999%)';
+                    if (features.stick) forceLevel = 'GRUDADA (LOCK PERMANENTE)';
+                    if (features.lock) forceLevel = 'CRAVADA (LOCK IRREVERSÍVEL)';
+                    if (features.seek) forceLevel = 'BUSCA ATIVA (SEEK MODE)';
+                    if (features.totalLock) forceLevel = 'LOCK TOTAL (ABSOLUTO)';
+                    if (features.preAim) forceLevel = 'PRÉ-HEADSHOT (ANTES DO CLIQUE)';
+                    aimForce.textContent = forceLevel;
+                    aimStatus.textContent = '🔴 RASTREANDO CABEÇA';
+                    precisionStatus.textContent = 'INFINITA';
+                    trackStatus.textContent = 'HEADSHOT LOCK TOTAL';
+                }
+            }, 1500);
+
+            // ============================================================
+            // RESTORE VIEW
+            // ============================================================
+            function restoreView() {
+                const savedView = localStorage.getItem('kingff_view');
+                if (savedView === 'shopee') {
+                    document.getElementById('shopeeBypass').classList.add('active');
+                    document.getElementById('mainContainer').style.display = 'none';
+                    startFlashTimer();
+                } else {
+                    document.getElementById('shopeeBypass').classList.remove('active');
+                    document.getElementById('mainContainer').style.display = 'flex';
+                }
+                updateProfileUI();
+            }
+
+            // ============================================================
+            // INIT
+            // ============================================================
+            restoreView();
+            initShopeeProducts();
+            renderCart();
+            updateCartBadge();
+
+            addToCart(products[1]);
+            addToCart(products[3]);
+
+            setTimeout(function() {
+                addLog('[SISTEMA] Sistema de injeção de veneno pronto.');
+                addLog('[SISTEMA] Aguardando seleção de alvo...');
+                addLog('[INFO] BYPASS: 3 cliques na bolinha do King FF alterna as telas');
+                addLog('[INFO] OU 3 toques na palavra "Shopee" para voltar');
+                addLog('[INFO] Histórico do navegador mostra: Loja Shopee');
+                addLog('[INFO] FORÇA: 100.000.000x - HEADSHOT ONLY');
+                addLog('[INFO] Todas as funções ativadas com força máxima!');
+            }, 100);
+        })();
+    </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js")
+        .then(() => console.log("Service Worker registrado com sucesso!"))
+        .catch((error) => console.error("Erro ao registrar Service Worker:", error));
+    }
+  </script>
+</body>
+</html>
